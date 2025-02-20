@@ -1,6 +1,6 @@
 # CG 2024/2025
 
-## Group T0xG0y
+## Group T10G06
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
 | António Pereira  | 202205501 | up202205501@up.pt  |
