@@ -3,8 +3,8 @@
 ## Group T0xG0y
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
-| John Doe         | 201901010 | ...                |
-| Jane Doe         | 201901011 | ...                |
+| António Pereira  | 202205501 | up202205501@up.pt  |
+| Gabriel Moura    | 202200038 | up202200038@up.pt  |
 
 ----
 
