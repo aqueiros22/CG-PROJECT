@@ -1,10 +1,10 @@
 # CG 2024/2025
 
 ## Group T10G06
-| Name             | Number    | E-Mail             |
-| ---------------- | --------- | ------------------ |
-| António Pereira  | 202205501 | up202205501@up.pt  |
-| Gabriel Moura    | 202200038 | up202200038@up.pt  |
+| Name              | Number    | E-Mail             |
+| ----------------  | --------- | ------------------ |
+| António Pereira   | 202205501 | up202205501@up.pt  |
+| Gabriel Moura     | 202200038 | up202200038@up.pt  |
 
 ----
 
