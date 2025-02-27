@@ -2,7 +2,7 @@
 
 ## Group T10G06
 
-## TP 1 Notes
+## TP 2 Notes
 
 
 - Exercises still easy but were harder to do it.
