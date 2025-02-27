@@ -5,7 +5,7 @@ import { MyTriangle } from "./MyTriangle.js";
 import { MyTriangleBig } from "./MyTriangleBig.js";
 import { MyTriangleSmall } from "./MyTriangleSmall.js";
 /**
- * MyTriangle
+ * MyTangram
  * @constructor
  * @param scene - Reference to MyScene object
  */
@@ -23,7 +23,6 @@ export class MyTangram extends CGFobject {
     display() {
 
         this.scene.pushMatrix();
-        //passar para um plano paralelo ao x0z
         this.scene.rotate(Math.PI / 2, -1, 0, 0);
         this.scene.translate(0.5, -0.5, 0);
 
@@ -83,9 +82,8 @@ export class MyTangram extends CGFobject {
         this.scene.setDiffuse(1, 1, 0, 0)
         this.parallelogram.display()
         this.scene.popMatrix()
-
+        
         this.scene.popMatrix();
-
     }
 
 
