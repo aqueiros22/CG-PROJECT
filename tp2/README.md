@@ -5,7 +5,8 @@
 ## TP 1 Notes
 
 
-- Both exercises were easy. In exercise 2, we needed to create two triangles to create the final triangle.
+- Exercises still easy but were harder to do it.
 
-![Screenshot 1](screenshots/cg-t10g06-tp1-1.png)
-![Screenshot 2](screenshots/cg-t10g06-tp1-2.png)
+![Screenshot 1](screenshots/cg-t10g06-tp2-1.png)
+![Screenshot 2](screenshots/cg-t10g06-tp2-2.png)
+![Screenshot 3](screenshots/cg-t10g06-tp2-3.png)
