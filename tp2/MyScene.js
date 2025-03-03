@@ -54,7 +54,7 @@ export class MyScene extends CGFscene {
     this.displayTangram = true;
     this.displayQuad = false;
     this.displayUnitCube = true;
-    this.displayUnitCubeQuad = true;
+    this.displayUnitCubeQuad = false;
    
   }
   initLights() {
@@ -126,7 +126,9 @@ export class MyScene extends CGFscene {
     if (this.displayQuad) this.quad.display();
     if (this.displayUnitCubeQuad) this.unitcubequad.display();
     this.pushMatrix();
-    this.translate(0.5, -0.5, 0.5);
+    this.translate(3,-3,3);
+    this.setDiffuse(0, 0, 0, 0);
+    this.scale(6,6,6);
     if (this.displayUnitCube) this.unitCube.display();
     this.popMatrix();
   

@@ -16,7 +16,10 @@ export class MyUnitCubeQuad extends CGFobject {
     display() {
         
         this.scene.pushMatrix();
-        this.scene.translate(0.5, -0.5, 0.5);
+        this.scene.setDiffuse(0, 0, 0, 0);
+        this.scene.translate(3,-3,3);
+        this.scene.scale(6,6,6);
+       
 
         // Front face
         this.scene.pushMatrix();
