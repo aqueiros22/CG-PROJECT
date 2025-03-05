@@ -23,7 +23,8 @@ export class MyTangram extends CGFobject {
     display() {
 
         this.scene.pushMatrix();
-        this.scene.translate(3, -3, 6.1);
+        this.scene.translate(3, 0.1, 3);
+        this.scene.rotate(-90 * Math.PI / 180, 1, 0, 0);
 
 
         //Blue X Triangle
