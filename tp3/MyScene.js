@@ -37,7 +37,7 @@ export class MyScene extends CGFscene {
         this.tangram = new MyTangram(this);
         this.unitCube = new MyUnitCube(this);
         this.MyPrism  = new MyPrism(this, 8, 20);
-        this.MyCylinder = new MyCylinder(this, 8, 1);
+        this.MyCylinder = new MyCylinder(this, 8, 20);
         this.objects = [this.plane, this.pyramid, this.cone, this.tangram, this.unitCube, this.MyPrism, this.MyCylinder];
 
         // Labels and ID's for object selection on MyInterface
