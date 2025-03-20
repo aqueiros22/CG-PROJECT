@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture } from "../lib/CGF.js";
 import { MyQuad } from "./MyQuad.js";
 import { MyTangram } from "./MyTangram.js";
+import { MyUnitCubeQuad } from "./MyUnitCubeQuad.js";
 
 /**
  * MyScene
@@ -29,12 +30,29 @@ export class MyScene extends CGFscene {
         this.axis = new CGFaxis(this);
         this.quad = new MyQuad(this);
         this.tangram = new MyTangram(this);
-
-        this.objects = [this.quad, this.tangram];
+        
+        // Create textures for the cube
+        this.mineTop = new CGFtexture(this, 'images/mineTop.png');
+        this.mineBottom = new CGFtexture(this, 'images/mineBottom.png');
+        this.mineSide = new CGFtexture(this, 'images/mineSide.png');
+        
+        // Create the cube with the specified textures
+        this.cube = new MyUnitCubeQuad(
+            this,
+            this.mineTop,       // top (+Y)
+            this.mineSide,      // front (+Z)
+            this.mineSide,      // right (+X)
+            this.mineSide,      // back (-Z)
+            this.mineSide,      // left (-X)
+            this.mineBottom     // bottom (-Y)
+        );
+        
+        // Add the cube to the objects array
+        this.objects = [this.quad, this.tangram, this.cube];
 
         // Labels and ID's for object selection on MyInterface
-        this.objectIDs = { 'Quad': 0 , 'Tangram': 1};
-        this.selectedObject = 1;
+        this.objectIDs = { 'Quad': 0, 'Tangram': 1, 'Cube': 2 };
+        this.selectedObject = 2;
         this.objectComplexity = 0.5;
         this.scaleFactor = 2.0;
 
@@ -66,10 +84,13 @@ export class MyScene extends CGFscene {
 
         //-------Objects connected to MyInterface
         this.displayAxis = true;
-        this.scaleFactor = 1;
+        this.scaleFactor = 3;
         this.selectedTexture = -1;        
         this.wrapS = 0;
         this.wrapT = 0;
+        
+        // Add a new property for texture filtering
+        this.nearestFiltering = true;  // Default to NEAREST filtering for Minecraft textures
 
         this.textures = [this.texture1, this.texture2, this.texture3];
         this.texCoords = [0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0];
@@ -140,12 +161,6 @@ export class MyScene extends CGFscene {
             // Apply quad material when quad is selected
             this.quadMaterial.apply();
         }
-
-        // Default texture filtering in WebCGF is LINEAR. 
-        // Uncomment next line for NEAREST when magnifying, or 
-        // add a checkbox in the GUI to alternate in real time
-        
-        // this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.NEAREST);
 
         this.pushMatrix();
         this.objects[this.selectedObject].display();

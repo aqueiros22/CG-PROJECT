@@ -24,6 +24,13 @@ export class MyInterface extends CGFinterface {
 
         this.gui.add(this.scene, 'selectedObject', this.scene.objectIDs).name('Selected Object');
         this.gui.add(this.scene, 'scaleFactor', 0.1, 10.0).name('Scale');
+        
+        // Add checkbox for texture filtering
+        this.gui.add(this.scene, 'nearestFiltering').name('Pixelated Textures')
+            .onChange(function(value) {
+                // You can add additional logic here if needed
+                console.log("Texture filtering changed to: " + (value ? "NEAREST" : "LINEAR"));
+            });
 
         //Dropdown for textures
         this.gui.add(this.scene, 'selectedTexture', this.scene.textureIds).name('Selected Texture').onChange(this.scene.updateAppliedTexture.bind(this.scene));
