@@ -36,6 +36,7 @@ export class MyScene extends CGFscene {
         this.mineBottom = new CGFtexture(this, 'images/mineBottom.png');
         this.mineSide = new CGFtexture(this, 'images/mineSide.png');
         
+
         // Create the cube with the specified textures
         this.cube = new MyUnitCubeQuad(
             this,
@@ -65,6 +66,7 @@ export class MyScene extends CGFscene {
         this.quadMaterial.loadTexture('images/default.png');
         this.quadMaterial.setTextureWrap('REPEAT', 'REPEAT');
         
+
         // Custom material for the diamond in tangram
         this.customMaterial = new CGFappearance(this);
         this.customMaterial.setAmbient(0.1, 0.1, 0.1, 1);
@@ -75,6 +77,7 @@ export class MyScene extends CGFscene {
         this.customMaterial.setTextureWrap('REPEAT', 'REPEAT');
         
         //------
+
 
         //------ Textures
         this.texture1 = new CGFtexture(this, 'images/board.jpg');
@@ -95,6 +98,7 @@ export class MyScene extends CGFscene {
         this.textures = [this.texture1, this.texture2, this.texture3];
         this.texCoords = [0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0];
         this.wrappingMethods = ['REPEAT', 'CLAMP_TO_EDGE', 'MIRRORED_REPEAT'];
+
 
         this.textureIds = { 'Board': 0, 'Floor': 1, 'Window': 2 };
         this.wrappingS = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
@@ -147,6 +151,7 @@ export class MyScene extends CGFscene {
         // Apply transformations corresponding to the camera position relative to the origin
         this.applyViewMatrix();
 
+        
         // Draw axis
         if (this.displayAxis)
             this.axis.display();

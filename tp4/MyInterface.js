@@ -32,10 +32,13 @@ export class MyInterface extends CGFinterface {
                 console.log("Texture filtering changed to: " + (value ? "NEAREST" : "LINEAR"));
             });
 
+        // Add checkbox for texture wrapping
         //Dropdown for textures
         this.gui.add(this.scene, 'selectedTexture', this.scene.textureIds).name('Selected Texture').onChange(this.scene.updateAppliedTexture.bind(this.scene));
+        
         //Dropdown for wrapping (S)
         this.gui.add(this.scene, 'wrapS', this.scene.wrappingS).name('Wrap S').onChange(this.scene.updateTextureWrapping.bind(this.scene));
+        //Dropdown for wrapping (T)
         this.gui.add(this.scene, 'wrapT', this.scene.wrappingT).name('Wrap T').onChange(this.scene.updateTextureWrapping.bind(this.scene));
 
         //Groups for Texture coordinates per vertex (MyQuad)
