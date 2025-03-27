@@ -38,4 +38,6 @@ The effect can be adjusted using the scale factor slider in the interface.
 
 
 
+![Screenshot 1](screenshots/cg-t10g06-tp5-1.png)
+![Screenshot 2](screenshots/cg-t10g06-tp5-2.png)
 

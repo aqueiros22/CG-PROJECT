@@ -6,7 +6,7 @@ uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
 uniform mat4 uNMatrix;
 uniform float timeFactor;
-uniform float scaleFactor; // Adiciona o scaleFactor como uniform
+uniform float scaleFactor;
 
 varying vec2 vTextureCoord;
 uniform sampler2D uSampler2;
