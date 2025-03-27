@@ -89,7 +89,8 @@ export class ShaderScene extends CGFscene {
 			new CGFshader(this.gl, "shaders/texture3anim.vert", "shaders/texture3anim.frag"),
 			new CGFshader(this.gl, "shaders/texture1.vert", "shaders/sepia.frag"),
 			new CGFshader(this.gl, "shaders/texture1.vert", "shaders/convolution.frag"),
-			new CGFshader(this.gl, "shaders/positioncolor.vert", "shaders/positioncolor.frag")
+			new CGFshader(this.gl, "shaders/positioncolor.vert", "shaders/positioncolor.frag"),
+			new CGFshader(this.gl, "shaders/texture2.vert", "shaders/greycolor.frag")
 		];
 
 		// additional texture will have to be bound to texture unit 1 later, when using the shader, with "this.texture2.bind(1);"
@@ -111,7 +112,9 @@ export class ShaderScene extends CGFscene {
 			'Animation example': 6,
 			'Sepia': 7,
 			'Convolution': 8,
-			'Position Color': 9
+			'Position Color': 9,
+			'Grey Color': 10
+			
 		};
 
 		// shader code panels references
