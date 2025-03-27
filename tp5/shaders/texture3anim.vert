@@ -21,7 +21,7 @@ void main() {
     if (texture2D(uSampler2, vec2(0.0, 0.1) + vTextureCoord).b > 0.5)
         offset = aVertexNormal * normScale * 0.1 * sin(timeFactor);
 
-    // Adiciona um novo offset no eixo X baseado em uma onda sinusoidal e no scaleFactor
+    // offset no eixo X baseado em uma onda sinusoidal e no scaleFactor
     float xOffset = scaleFactor * 0.1 * sin(timeFactor);
     vec3 animatedPosition = aVertexPosition + offset + vec3(xOffset, 0.0, 0.0);
 

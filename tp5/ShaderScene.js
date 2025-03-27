@@ -30,7 +30,7 @@ export class ShaderScene extends CGFscene {
 		this.selectedExampleShader = 0;
 		this.showShaderCode = false;
 
-		this.scaleFactor = 16.0;
+		this.scaleFactor = 0.5;
 	}
 
 	init(application) {
@@ -71,11 +71,16 @@ export class ShaderScene extends CGFscene {
 		this.appearance.setSpecular(0.0, 0.0, 0.0, 1);
 		this.appearance.setShininess(120);
 
+		// Create both textures - the original ones and the water textures
 		this.texture = new CGFtexture(this, "textures/texture.jpg");
+		this.waterTexture = new CGFtexture(this, "textures/waterTex.jpg");
+		
+		// Set the default texture
 		this.appearance.setTexture(this.texture);
 		this.appearance.setTextureWrap('REPEAT', 'REPEAT');
 
 		this.texture2 = new CGFtexture(this, "textures/FEUP.jpg");
+		this.waterMap = new CGFtexture(this, "textures/waterMap.jpg");
 
 		// shaders initialization
 
@@ -89,7 +94,8 @@ export class ShaderScene extends CGFscene {
 			new CGFshader(this.gl, "shaders/texture3anim.vert", "shaders/texture3anim.frag"),
 			new CGFshader(this.gl, "shaders/texture1.vert", "shaders/sepia.frag"),
 			new CGFshader(this.gl, "shaders/texture1.vert", "shaders/convolution.frag"),
-			new CGFshader(this.gl, "shaders/positioncolor.vert", "shaders/positioncolor.frag")
+			new CGFshader(this.gl, "shaders/positioncolor.vert", "shaders/positioncolor.frag"),
+			new CGFshader(this.gl, "shaders/water.vert", "shaders/water.frag")
 		];
 
 		// additional texture will have to be bound to texture unit 1 later, when using the shader, with "this.texture2.bind(1);"
@@ -97,7 +103,10 @@ export class ShaderScene extends CGFscene {
 		this.testShaders[5].setUniformsValues({ uSampler2: 1 });
 		this.testShaders[6].setUniformsValues({ uSampler2: 1 });
 		this.testShaders[6].setUniformsValues({ timeFactor: 0 });
-
+		// Set uniform values for the water shader
+		this.testShaders[10].setUniformsValues({ uSampler2: 1 });
+		this.testShaders[10].setUniformsValues({ timeFactor: 0 });
+		this.testShaders[10].setUniformsValues({ scaleFactor: this.scaleFactor });
 
 		// Shaders interface variables
 
@@ -111,7 +120,8 @@ export class ShaderScene extends CGFscene {
 			'Animation example': 6,
 			'Sepia': 7,
 			'Convolution': 8,
-			'Position Color': 9
+			'Position Color': 9,
+			'Water Effect': 10
 		};
 
 		// shader code panels references
@@ -192,12 +202,13 @@ export class ShaderScene extends CGFscene {
 
 	// called periodically (as per setUpdatePeriod() in init())
 	update(t) {
-		// only shader 6 is using time factor
+		// only shader 6 and 10 are using time factor
 		if (this.selectedExampleShader == 6)
-			// Dividing the time by 100 "slows down" the variation (i.e. in 100 ms timeFactor increases 1 unit).
-			// Doing the modulus (%) by 100 makes the timeFactor loop between 0 and 99
-			// ( so the loop period of timeFactor is 100 times 100 ms = 10s ; the actual animation loop depends on how timeFactor is used in the shader )
 			this.testShaders[6].setUniformsValues({ timeFactor: t / 100 % 100 });
+		
+		// Update time factor for water shader
+		if (this.selectedExampleShader == 10)
+			this.testShaders[10].setUniformsValues({ timeFactor: t / 100 % 100 });
 	}
 
 	// main display function
@@ -227,8 +238,16 @@ export class ShaderScene extends CGFscene {
 		this.setActiveShader(this.testShaders[this.selectedExampleShader]);
 		this.pushMatrix();
 
-		// bind additional texture to texture unit 1
-		this.texture2.bind(1);
+		// Use water textures when water shader is selected
+		if (this.selectedExampleShader == 10) {
+			// Apply water texture to unit 0
+			this.waterTexture.bind(0);
+			// Apply water map to unit 1
+			this.waterMap.bind(1);
+		} else {
+			// bind additional texture to texture unit 1 for other shaders
+			this.texture2.bind(1);
+		}
 
 		if (this.selectedObject==0) {
 			// teapot (scaled and rotated to conform to our axis)
