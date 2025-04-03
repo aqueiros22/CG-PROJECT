@@ -21,21 +21,20 @@ void main() {
     
     // Create animated texture coordinates that change over time with directional flow
     vec2 animatedTexCoord = aTextureCoord + vec2(
-        sin(timeFactor * 0.005 - distanceFromOrigin * 2.0) * 0.03 * directionalFactor, // Reduzi a velocidade do tempo
-        cos(timeFactor * 0.005 - distanceFromOrigin * 2.0) * 0.03 * directionalFactor  // Reduzi a velocidade do tempo
+        timeFactor * 0.005, 
+        timeFactor * 0.005
     );
     
     // Sample the height map texture at the animated texture coordinate
-    vec2 mapCoord = vec2(0.0, 0.1) + animatedTexCoord;
+    vec2 mapCoord = animatedTexCoord;
     vec4 heightMapColor = texture2D(uSampler2, mapCoord);
     
     // Use the red component of the height map as the height value
     float heightValue = heightMapColor.r;
     
     // Calculate wave height based on the height map and directional wave
-    float waveHeight = heightValue * 0.05 + 
-                      0.02 * sin(distanceFromOrigin * 4.0 - timeFactor * 0.5) * directionalFactor; // Reduzi a velocidade do tempo
-    
+    float waveHeight = heightValue * 0.05; 
+
     // Apply the height displacement along the normal vector
     vec3 wavePosition = aVertexPosition + aVertexNormal * waveHeight;
     
