@@ -14,3 +14,6 @@ A utilização de texturas permite obter um “look and feel” realista sem aum
 Fazer blend entre a cor e a textura predefinida nem so a cor nem so a textura
 Para a textura usar imagens de muitas folhas pequenas e uma projecao ortogonal a 90 à superficie das folhas
 Acumular a difusa na textura
+a window estar um bocadinho a frente da fachada para evitar colisao de geometrias
+adicionar textura à fachada do mybuilding
+posso adicionar mais parametros ao mybuilding
