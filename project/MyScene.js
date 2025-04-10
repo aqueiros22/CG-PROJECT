@@ -1,5 +1,6 @@
-import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
+import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture } from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
+import { MySphere } from "./MySphere.js";
 
 /**
  * MyScene
@@ -8,6 +9,8 @@ import { MyPlane } from "./MyPlane.js";
 export class MyScene extends CGFscene {
   constructor() {
     super();
+    this.earthRotationSpeed = 0.1; // Degrees per update
+    this.earthRotation = 0;
   }
   init(application) {
     super.init(application);
@@ -30,6 +33,21 @@ export class MyScene extends CGFscene {
     //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
+    
+    // Create the sky sphere with 32 slices and 16 stacks
+    this.skySphere = new MySphere(this, 32, 16);
+    
+    // Create a texture for the sky
+    this.skyTexture = new CGFtexture(this, "textures/earth.jpg");
+    
+    // Create an appearance for the sky
+    this.skyAppearance = new CGFappearance(this);
+    this.skyAppearance.setAmbient(1, 1, 1, 1);
+    this.skyAppearance.setDiffuse(0.7, 0.7, 0.7, 1);
+    this.skyAppearance.setSpecular(0.0, 0.0, 0.0, 1);
+    this.skyAppearance.setShininess(10.0);
+    this.skyAppearance.setTexture(this.skyTexture);
+    this.skyAppearance.setTextureWrap('REPEAT', 'REPEAT');
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -66,6 +84,12 @@ export class MyScene extends CGFscene {
 
   update(t) {
     this.checkKeys();
+    
+    // Update Earth rotation
+    this.earthRotation += this.earthRotationSpeed;
+    if (this.earthRotation >= 360) {
+        this.earthRotation = 0;
+    }
   }
 
   setDefaultAppearance() {
@@ -89,9 +113,31 @@ export class MyScene extends CGFscene {
     this.axis.display();
 
     this.setDefaultAppearance();
-
+    
+    // Display the Earth sphere
+    this.pushMatrix();
+    
+    // Position and scale the Earth
+    this.translate(0, 0, 0);
+    this.scale(50, 50, 50);
+    
+    // Apply rotation around Y axis
+    this.rotate(this.earthRotation * Math.PI / 180, 0, 1, 0);
+    
+    // Apply the Earth texture
+    this.skyAppearance.apply();
+    
+    // Display the sphere
+    this.skySphere.display();
+    
+    this.popMatrix();
+    /*
+    // Display the ground plane
+    this.pushMatrix();
     this.scale(400, 1, 400);
     this.rotate(-Math.PI / 2, 1, 0, 0);
     this.plane.display();
+    this.popMatrix();
+    */
   }
 }
