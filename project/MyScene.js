@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture } from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./MySphere.js";
+import { MyPanorama } from "./MyPanorama.js";
 
 /**
  * MyScene
@@ -34,20 +35,26 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
     
-    // Create the sky sphere with 32 slices and 16 stacks
-    this.skySphere = new MySphere(this, 32, 16);
+    // Create the Earth sphere
+    this.earthSphere = new MySphere(this, 32, 16);
     
-    // Create a texture for the sky
-    this.skyTexture = new CGFtexture(this, "textures/earth.jpg");
+    // Create a texture for the Earth
+    this.earthTexture = new CGFtexture(this, "textures/earth.jpg");
     
-    // Create an appearance for the sky
-    this.skyAppearance = new CGFappearance(this);
-    this.skyAppearance.setAmbient(1, 1, 1, 1);
-    this.skyAppearance.setDiffuse(0.7, 0.7, 0.7, 1);
-    this.skyAppearance.setSpecular(0.0, 0.0, 0.0, 1);
-    this.skyAppearance.setShininess(10.0);
-    this.skyAppearance.setTexture(this.skyTexture);
-    this.skyAppearance.setTextureWrap('REPEAT', 'REPEAT');
+    // Create an appearance for the Earth
+    this.earthAppearance = new CGFappearance(this);
+    this.earthAppearance.setAmbient(0.3, 0.3, 0.3, 1);
+    this.earthAppearance.setDiffuse(0.7, 0.7, 0.7, 1);
+    this.earthAppearance.setSpecular(0.0, 0.0, 0.0, 1);
+    this.earthAppearance.setShininess(10.0);
+    this.earthAppearance.setTexture(this.earthTexture);
+    this.earthAppearance.setTextureWrap('REPEAT', 'REPEAT');
+    
+    // Create a panorama texture
+    this.panoramaTexture = new CGFtexture(this, "textures/panorama3.jpg");
+    
+    // Create the panorama
+    this.panorama = new MyPanorama(this, this.panoramaTexture);
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -57,7 +64,7 @@ export class MyScene extends CGFscene {
   }
   initCameras() {
     this.camera = new CGFcamera(
-      0.4,
+      0.8,
       0.1,
       1000,
       vec3.fromValues(200, 200, 200),
@@ -68,7 +75,6 @@ export class MyScene extends CGFscene {
     var text = "Keys pressed: ";
     var keysPressed = false;
 
-    // Check for key codes e.g. in https://keycode.info/
     if (this.gui.isKeyPressed("KeyW")) {
       text += " W ";
       keysPressed = true;
@@ -111,6 +117,9 @@ export class MyScene extends CGFscene {
 
     // Draw axis
     this.axis.display();
+    
+    // Display the panorama (should be first to be in the background)
+    this.panorama.display();
 
     this.setDefaultAppearance();
     
@@ -125,12 +134,13 @@ export class MyScene extends CGFscene {
     this.rotate(this.earthRotation * Math.PI / 180, 0, 1, 0);
     
     // Apply the Earth texture
-    this.skyAppearance.apply();
+    this.earthAppearance.apply();
     
     // Display the sphere
-    this.skySphere.display();
+    this.earthSphere.display();
     
     this.popMatrix();
+    
     /*
     // Display the ground plane
     this.pushMatrix();
