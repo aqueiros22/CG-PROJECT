@@ -4,43 +4,32 @@ attribute vec2 aTextureCoord;
 
 uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
-uniform mat4 uNMatrix;
 uniform float timeFactor;
 uniform sampler2D uSampler2; // The waterMap texture
 
 varying vec2 vTextureCoord;
-varying vec2 vAnimatedTexCoord; // New varying for animated texture coordinates
+varying vec2 vAnimatedTexCoord; // Coordenadas animadas para a espuma/reflexo
 
 void main() {
-    // Calculate distance from origin (0,0)
-    float distanceFromOrigin = length(aVertexPosition.xy);
-    
-    // Create a directional wave that propagates from (0,0) to (1,1)
-    // by using the dot product of the position with the direction vector (1,1)
-    float directionalFactor = dot(normalize(aVertexPosition.xy), normalize(vec2(1.0, 1.0)));
-    
-    // Create animated texture coordinates that change over time with directional flow
-    vec2 animatedTexCoord = aTextureCoord + vec2(
-        timeFactor * 0.005, 
-        timeFactor * 0.005
-    );
-    
-    // Sample the height map texture at the animated texture coordinate
-    vec2 mapCoord = animatedTexCoord;
-    vec4 heightMapColor = texture2D(uSampler2, mapCoord);
-    
-    // Use the red component of the height map as the height value
-    float heightValue = heightMapColor.r;
-    
-    // Calculate wave height based on the height map and directional wave
-    float waveHeight = heightValue * 0.05; 
+    // Direção do fluxo (movimento na diagonal)
+    vec2 flowDirection = normalize(vec2(1.0, 1.0));
 
-    // Apply the height displacement along the normal vector
+    // Criar deslocamento baseado no tempo
+    float timeOffset = timeFactor * 0.005; 
+    vec2 animatedTexCoord = aTextureCoord - flowDirection * timeOffset;
+
+    // mostrar o mapa de altura para deformação da onda
+    vec4 heightMapColor = texture2D(uSampler2, animatedTexCoord);
+    float heightValue = heightMapColor.r; // Usa o canal vermelho para altura
+
+    // Aplicar deslocamento vertical baseado na altura da onda
+    float waveHeight = heightValue * 0.05;
     vec3 wavePosition = aVertexPosition + aVertexNormal * waveHeight;
-    
+
+    // Transformação final da posição
     gl_Position = uPMatrix * uMVMatrix * vec4(wavePosition, 1.0);
     
-    // Pass both original and animated texture coordinates to fragment shader
+    // Passar as coordenadas para o fragment shader
     vTextureCoord = aTextureCoord;
-    vAnimatedTexCoord = animatedTexCoord;
+    vAnimatedTexCoord = animatedTexCoord; // Agora move a espuma/reflexos corretamente
 }
