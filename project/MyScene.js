@@ -2,6 +2,7 @@ import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture } from "../lib/
 import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./MySphere.js";
 import { MyPanorama } from "./MyPanorama.js";
+import { MyBuilding } from "./MyBuilding.js";
 
 /**
  * MyScene
@@ -40,6 +41,9 @@ export class MyScene extends CGFscene {
     
     // Create a texture for the Earth
     this.earthTexture = new CGFtexture(this, "textures/earth.jpg");
+    this.windowTexture = new CGFtexture(this, 'textures/window.jpg');
+    this.buildingTexture = new CGFtexture(this, 'textures/building.jpg');
+    this.doorTexture = new CGFtexture(this, 'textures/door.jpg');
     
     // Create an appearance for the Earth
     this.earthAppearance = new CGFappearance(this);
@@ -52,6 +56,17 @@ export class MyScene extends CGFscene {
     
     // Create a panorama texture
     this.panoramaTexture = new CGFtexture(this, "textures/panorama3.jpg");
+     // Create building
+     this.building = new MyBuilding(
+      this,
+      10, // Total width
+      5,  // Number of floors
+      4,  // Windows per floor
+      this.windowTexture,
+      this.buildingTexture,
+      this.doorTexture,
+      [0.7, 0.7, 0.7] // Building color
+  );
     
     // Create the panorama
     this.panorama = new MyPanorama(this, this.panoramaTexture);
@@ -64,7 +79,7 @@ export class MyScene extends CGFscene {
   }
   initCameras() {
     this.camera = new CGFcamera(
-      0.8,
+      1.5,
       0.1,
       1000,
       vec3.fromValues(200, 200, 200),
@@ -140,14 +155,11 @@ export class MyScene extends CGFscene {
     this.earthSphere.display();
     
     this.popMatrix();
-    
-    /*
-    // Display the ground plane
+    // Display the building
     this.pushMatrix();
-    this.scale(400, 1, 400);
-    this.rotate(-Math.PI / 2, 1, 0, 0);
-    this.plane.display();
+    this.translate(0, 0, 10); // Position the building
+    this.building.display();
     this.popMatrix();
-    */
+
   }
 }
