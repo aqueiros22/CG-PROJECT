@@ -39,8 +39,7 @@ export class MyScene extends CGFscene {
     // Create the Earth sphere
     this.earthSphere = new MySphere(this, 32, 16);
     
-    // Create a texture for the Earth
-    this.earthTexture = new CGFtexture(this, "textures/earth.jpg");
+    // Create textures
     this.windowTexture = new CGFtexture(this, 'textures/window.jpg');
     this.buildingTexture = new CGFtexture(this, 'textures/building.jpg');
     this.doorTexture = new CGFtexture(this, 'textures/door.jpg');
@@ -59,46 +58,82 @@ export class MyScene extends CGFscene {
      // Create building
      this.building = new MyBuilding(
       this,
-      10, // Total width
-      5,  // Number of floors
-      4,  // Windows per floor
+      15,      // Total width
+      3,       // Number of floors in lateral modules
+      4,       // Windows per floor
       this.windowTexture,
       this.buildingTexture,
       this.doorTexture,
-      [0.7, 0.7, 0.7] // Building color
+      [0.8, 0.8, 0.8] // Building color (light gray)
   );
     
     // Create the panorama
     this.panorama = new MyPanorama(this, this.panoramaTexture);
   }
   initLights() {
-    this.lights[0].setPosition(200, 200, 200, 1);
+    // Main light
+    this.lights[0].setPosition(0, 20, 0, 1);
     this.lights[0].setDiffuse(1.0, 1.0, 1.0, 1.0);
+    this.lights[0].setSpecular(1.0, 1.0, 1.0, 1.0);
+    this.lights[0].setAmbient(0.5, 0.5, 0.5, 1.0);
     this.lights[0].enable();
+    
+    // Additional light to illuminate the front of the building
+    this.lights[1].setPosition(0, 10, 50, 1);
+    this.lights[1].setDiffuse(0.8, 0.8, 0.8, 1.0);
+    this.lights[1].setSpecular(0.5, 0.5, 0.5, 1.0);
+    this.lights[1].enable();
+    
     this.lights[0].update();
+    this.lights[1].update();
   }
   initCameras() {
     this.camera = new CGFcamera(
-      1.5,
-      0.1,
-      1000,
-      vec3.fromValues(200, 200, 200),
-      vec3.fromValues(0, 0, 0)
+      1.5,  // Field of view
+      0.1,  // Near clipping plane
+      1000, // Far clipping plane
+      vec3.fromValues(0, 5, 50), // Camera position - looking at the building
+      vec3.fromValues(0, 0, 0)   // Target position
     );
   }
   checkKeys() {
     var text = "Keys pressed: ";
     var keysPressed = false;
+    const speed = 2;
 
+    // Camera movement
     if (this.gui.isKeyPressed("KeyW")) {
-      text += " W ";
+      // Move forward
+      this.camera.position[2] -= speed;
+      this.camera.target[2] -= speed;
       keysPressed = true;
+      text += " W ";
     }
 
     if (this.gui.isKeyPressed("KeyS")) {
-      text += " S ";
+      // Move backward
+      this.camera.position[2] += speed;
+      this.camera.target[2] += speed;
       keysPressed = true;
+      text += " S ";
     }
+
+    if (this.gui.isKeyPressed("KeyA")) {
+      // Move left
+      this.camera.position[0] -= speed;
+      this.camera.target[0] -= speed;
+      keysPressed = true;
+      text += " A ";
+    }
+
+    if (this.gui.isKeyPressed("KeyD")) {
+      // Move right
+      this.camera.position[0] += speed;
+      this.camera.target[0] += speed;
+      keysPressed = true;
+      text += " D ";
+    }
+
     if (keysPressed)
       console.log(text);
   }
@@ -133,33 +168,31 @@ export class MyScene extends CGFscene {
     // Draw axis
     this.axis.display();
     
-    // Display the panorama (should be first to be in the background)
+    // Enable textures
+    this.enableTextures(true);
+    
+    // Display the panorama
     this.panorama.display();
-
-    this.setDefaultAppearance();
     
-    // Display the Earth sphere
+    // Display the building
     this.pushMatrix();
-    
+    this.translate(0, 0, 20);
+    this.scale(2, 2, 2);
+    this.building.display();
+    this.popMatrix();
+    /*
+    // Display the Earth sphere (if you still want it)
+    this.pushMatrix();
     // Position and scale the Earth
     this.translate(0, 0, 0);
     this.scale(50, 50, 50);
-    
     // Apply rotation around Y axis
     this.rotate(this.earthRotation * Math.PI / 180, 0, 1, 0);
-    
     // Apply the Earth texture
     this.earthAppearance.apply();
-    
     // Display the sphere
     this.earthSphere.display();
-    
     this.popMatrix();
-    // Display the building
-    this.pushMatrix();
-    this.translate(0, 0, 10); // Position the building
-    this.building.display();
-    this.popMatrix();
-
+    */
   }
 }

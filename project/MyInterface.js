@@ -17,6 +17,10 @@ export class MyInterface extends CGFinterface {
         // https://github.com/dataarts/dat.gui/blob/master/API.md
         this.gui = new dat.GUI();
 
+        // Add camera controls
+        const cameraFolder = this.gui.addFolder('Camera');
+        cameraFolder.add(this.scene.camera, 'fov', 0.1, 3.0).name('Field of View');
+        
         this.initKeys();
 
         return true;
@@ -32,6 +36,7 @@ export class MyInterface extends CGFinterface {
         // create a named array to store which keys are being pressed
         this.activeKeys = {};
     }
+
     processKeyDown(event) {
         // called when a key is pressed down
         // mark it as active in the array
@@ -47,5 +52,4 @@ export class MyInterface extends CGFinterface {
         // returns true if a key is marked as pressed, false otherwise
         return this.activeKeys[keyCode] || false;
     }
-
 }

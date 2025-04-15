@@ -53,6 +53,12 @@ export class MyPanorama extends CGFobject {
             );
         }
         
+        // Save the current depth function
+        const depthFunc = this.scene.gl.getParameter(this.scene.gl.DEPTH_FUNC);
+        
+        // Set depth function to ALWAYS to ensure panorama is drawn behind everything
+        this.scene.gl.depthFunc(this.scene.gl.ALWAYS);
+        
         // Scale to create a large sphere (radius 200)
         this.scene.scale(200, 200, 200);
         
@@ -67,6 +73,9 @@ export class MyPanorama extends CGFobject {
         
         // Restore normal rendering
         this.scene.gl.frontFace(this.scene.gl.CCW);
+        
+        // Restore original depth function
+        this.scene.gl.depthFunc(depthFunc);
         
         this.scene.popMatrix();
     }
