@@ -21,6 +21,10 @@ export class MyInterface extends CGFinterface {
         const cameraFolder = this.gui.addFolder('Camera');
         cameraFolder.add(this.scene.camera, 'fov', 0.1, 3.0).name('Field of View');
         
+        // Add forest controls
+        const forestFolder = this.gui.addFolder('Forest');
+        forestFolder.add(this.scene, 'regenerateForest').name('Regenerate Forest');
+        
         this.initKeys();
 
         return true;

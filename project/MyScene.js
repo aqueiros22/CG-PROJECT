@@ -3,6 +3,8 @@ import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./MySphere.js";
 import { MyPanorama } from "./MyPanorama.js";
 import { MyBuilding } from "./MyBuilding.js";
+import { MyForest } from "./MyForest.js";
+import { MyTree } from "./MyTree.js";
 
 /**
  * MyScene
@@ -26,6 +28,7 @@ export class MyScene extends CGFscene {
     this.gl.clearDepth(100.0);
     this.gl.enable(this.gl.DEPTH_TEST);
     this.gl.enable(this.gl.CULL_FACE);
+    this.gl.cullFace(this.gl.BACK);
     this.gl.depthFunc(this.gl.LEQUAL);
 
     this.enableTextures(true);
@@ -43,6 +46,7 @@ export class MyScene extends CGFscene {
     this.windowTexture = new CGFtexture(this, 'textures/window.jpg');
     this.buildingTexture = new CGFtexture(this, 'textures/building.jpg');
     this.doorTexture = new CGFtexture(this, 'textures/door.jpg');
+    this.earthTexture = new CGFtexture(this, 'textures/earth.jpg');
     
     // Create an appearance for the Earth
     this.earthAppearance = new CGFappearance(this);
@@ -55,8 +59,9 @@ export class MyScene extends CGFscene {
     
     // Create a panorama texture
     this.panoramaTexture = new CGFtexture(this, "textures/panorama3.jpg");
-     // Create building
-     this.building = new MyBuilding(
+    
+    // Create building
+    this.building = new MyBuilding(
       this,
       15,      // Total width
       3,       // Number of floors in lateral modules
@@ -65,10 +70,18 @@ export class MyScene extends CGFscene {
       this.buildingTexture,
       this.doorTexture,
       [0.8, 0.8, 0.8] // Building color (light gray)
-  );
+    );
     
     // Create the panorama
     this.panorama = new MyPanorama(this, this.panoramaTexture);
+    
+    // Create a sample tree
+    this.leafTexture = new CGFtexture(this, 'textures/leaves.jpg');
+    this.trunkTexture = new CGFtexture(this, 'textures/tree-trunk.jpg');
+    this.sampleTree = new MyTree(this, 0.2, 5, [0.133, 0.545, 0.133], 0, 'x', this.leafTexture, this.trunkTexture);
+    
+    // Create a forest
+    this.forest = new MyForest(this, 4, 5, 30, 30, this.leafTexture, this.trunkTexture);
   }
   initLights() {
     // Main light
@@ -84,8 +97,15 @@ export class MyScene extends CGFscene {
     this.lights[1].setSpecular(0.5, 0.5, 0.5, 1.0);
     this.lights[1].enable();
     
+    // New light that illuminates from below
+    this.lights[2].setPosition(0, -10, 0, 1);
+    this.lights[2].setDiffuse(0.3, 0.3, 0.3, 1.0);
+    this.lights[2].setSpecular(0.1, 0.1, 0.1, 1.0);
+    this.lights[2].enable();
+    
     this.lights[0].update();
     this.lights[1].update();
+    this.lights[2].update();
   }
   initCameras() {
     this.camera = new CGFcamera(
@@ -180,19 +200,22 @@ export class MyScene extends CGFscene {
     this.scale(2, 2, 2);
     this.building.display();
     this.popMatrix();
-    /*
-    // Display the Earth sphere (if you still want it)
+    
+    // Display the forest
     this.pushMatrix();
-    // Position and scale the Earth
-    this.translate(0, 0, 0);
-    this.scale(50, 50, 50);
-    // Apply rotation around Y axis
-    this.rotate(this.earthRotation * Math.PI / 180, 0, 1, 0);
-    // Apply the Earth texture
-    this.earthAppearance.apply();
-    // Display the sphere
-    this.earthSphere.display();
+    this.translate(0, 0, -20); // Position the forest behind the camera
+    this.forest.display();
     this.popMatrix();
-    */
+  }
+
+  regenerateForest() {
+    // Recreate the forest with the same parameters
+    this.forest = new MyForest(
+        this, 
+        4, 5, 
+        30, 30, 
+        this.leafTexture, 
+        this.trunkTexture
+    );
   }
 }
