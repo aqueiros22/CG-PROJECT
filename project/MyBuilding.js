@@ -131,7 +131,7 @@ export class MyBuilding extends CGFobject {
         this.scene.popMatrix();
         
         // Display windows on central module (except ground floor)
-        for (let floor = 1; floor < this.centralFloors; floor++) {
+        for (let floor = 2; floor <= this.centralFloors; floor++) {
             for (let i = 0; i < this.windowsPerFloor; i++) {
                 const windowWidth = 0.8;
                 const windowSpacing = (this.centralWidth - (windowWidth * this.windowsPerFloor)) / (this.windowsPerFloor + 1);
@@ -157,15 +157,15 @@ export class MyBuilding extends CGFobject {
         
         // Display door on the central module
         this.scene.pushMatrix();
-        this.scene.translate(0, this.floorHeight * 0.4, halfDepth + 0.01);
-        this.scene.scale(1.5, 1.6, 1);
+        this.scene.translate(0, this.floorHeight * 0.45, halfDepth + 0.02);
+        this.scene.scale(1.95, 0.9, 0.6);
         this.doorMaterial.apply();
         this.quad.display();
         this.scene.popMatrix();
         
         // Display "BOMBEIROS" sign above the door
         this.scene.pushMatrix();
-        this.scene.translate(0, this.floorHeight * 0.8, halfDepth + 0.01);
+        this.scene.translate(0, this.floorHeight * 0.9, halfDepth + 0.025);
         this.scene.scale(2.0, 0.3, 1);
         this.signMaterial.apply();
         this.quad.display();
