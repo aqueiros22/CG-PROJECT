@@ -2,66 +2,75 @@ import { CGFobject } from '../lib/CGF.js';
 import { MyTree } from './MyTree.js';
 
 /**
- * MyForest - Creates a forest of trees arranged in a grid
+ * MyForest - Creates a forest of trees arranged in a grid with varied leaf textures
  * @constructor
  * @param {CGFscene} scene - Reference to MyScene object
  * @param {number} rows - Number of rows in the forest grid
  * @param {number} cols - Number of columns in the forest grid
  * @param {number} width - Total width of the forest area
  * @param {number} depth - Total depth of the forest area
- * @param {CGFtexture} leafTexture - Texture for the tree leaves
+ * @param {array} leafTextures - Array of CGFtexture objects for the tree leaves (NEW)
  * @param {CGFtexture} trunkTexture - Texture for the tree trunks
  */
 export class MyForest extends CGFobject {
-    constructor(scene, rows = 4, cols = 5, width = 30, depth = 30, 
-                leafTexture = null, trunkTexture = null) {
+    constructor(scene, rows = 4, cols = 5, width = 30, depth = 30,
+                leafTextures = [], trunkTexture = null) { // Updated parameter
         super(scene);
         this.rows = rows;
         this.cols = cols;
         this.width = width;
         this.depth = depth;
-        this.leafTexture = leafTexture;
+        this.leafTextures = leafTextures; // Store the array of textures
         this.trunkTexture = trunkTexture;
-        
+
         // Create the trees
         this.createTrees();
     }
-    
+
     /**
-     * Create trees with random parameters
+     * Create trees with random parameters and varied colors and textures
      */
     createTrees() {
         this.trees = [];
-        
+
         const cellWidth = this.width / this.cols;
         const cellDepth = this.depth / this.rows;
-        
+
         for (let row = 0; row < this.rows; row++) {
             for (let col = 0; col < this.cols; col++) {
                 // Calculate base position (center of the cell)
                 const baseX = (col + 0.5) * cellWidth - this.width / 2;
                 const baseZ = (row + 0.5) * cellDepth - this.depth / 2;
-                
+
                 // Add random offset within the cell (±30% of cell size)
                 const offsetX = (Math.random() - 0.5) * 0.6 * cellWidth;
                 const offsetZ = (Math.random() - 0.5) * 0.6 * cellDepth;
-                
+
                 // Random tree parameters
                 const trunkRadius = 0.15 + Math.random() * 0.15; // 0.15 to 0.3
                 const treeHeight = 3.5 + Math.random() * 3.5; // 3.5 to 7
-                
-                // Random green color (various shades of green, but more consistent)
-                // Base green color - darker and more consistent with the reference image
-                const r = 0.05 + Math.random() * 0.15; // 0.05 to 0.2
-                const g = 0.35 + Math.random() * 0.25; // 0.35 to 0.6
-                const b = 0.05 + Math.random() * 0.15; // 0.05 to 0.2
-                
-                // Random inclination (0 to 10 degrees - less than before)
+
+                // Random leaf color (shades of green, yellow, and a touch of brown)
+                const leafR = 0.1 + Math.random() * 0.3;   // Greenish-brown to green
+                const leafG = 0.4 + Math.random() * 0.4;   // Medium to bright green
+                const leafB = 0.1 + Math.random() * 0.2;   // Greenish-brown to green
+                const leafColor = [leafR, leafG, leafB];
+
+                // Random trunk color (shades of brown with some gray)
+                const trunkR = 0.3 + Math.random() * 0.3;  // Medium to dark brown
+                const trunkG = trunkR / 1.5 + Math.random() * 0.1; // Slightly greenish-brown
+                const trunkB = trunkR / 2 + Math.random() * 0.1;  // Darker brown/grayish
+                const trunkColor = [trunkR, trunkG, trunkB];
+
+                // Random inclination (0 to 10 degrees)
                 const inclination = Math.random() * 10;
-                
+
                 // Random inclination axis (x or z)
                 const inclinationAxis = Math.random() < 0.5 ? 'x' : 'z';
-                
+
+                // Select a random leaf texture from the array
+                const randomLeafTexture = this.leafTextures[Math.floor(Math.random() * this.leafTextures.length)];
+
                 // Create the tree
                 const tree = {
                     position: [baseX + offsetX, 0, baseZ + offsetZ],
@@ -69,19 +78,20 @@ export class MyForest extends CGFobject {
                         this.scene,
                         trunkRadius,
                         treeHeight,
-                        [r, g, b],
+                        leafColor,
                         inclination,
                         inclinationAxis,
-                        this.leafTexture,
-                        this.trunkTexture
+                        randomLeafTexture, // Use the randomly selected texture
+                        this.trunkTexture,
+                        trunkColor
                     )
                 };
-                
+
                 this.trees.push(tree);
             }
         }
     }
-    
+
     /**
      * Display the forest
      */
@@ -93,4 +103,4 @@ export class MyForest extends CGFobject {
             this.scene.popMatrix();
         }
     }
-} 
+}

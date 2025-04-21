@@ -60,6 +60,16 @@ export class MyScene extends CGFscene {
     // Create a panorama texture
     this.panoramaTexture = new CGFtexture(this, "textures/panorama3.jpg");
     
+    // Create the ground plane
+    this.groundPlane = new MyPlane(this, 64, 0, 1, 0, 1); // 64 divisões para suavidade
+    this.groundTexture = new CGFtexture(this, 'textures/ground.jpg'); // Textura para o plano
+    this.groundAppearance = new CGFappearance(this);
+    this.groundAppearance.setAmbient(0.3, 0.3, 0.3, 1.0);
+    this.groundAppearance.setDiffuse(0.7, 0.7, 0.7, 1.0);
+    this.groundAppearance.setSpecular(0.0, 0.0, 0.0, 1.0);
+    this.groundAppearance.setShininess(10.0);
+    this.groundAppearance.setTexture(this.groundTexture);
+    this.groundAppearance.setTextureWrap('REPEAT', 'REPEAT');
     // Create building
     this.building = new MyBuilding(
       this,
@@ -76,12 +86,14 @@ export class MyScene extends CGFscene {
     this.panorama = new MyPanorama(this, this.panoramaTexture);
     
     // Create a sample tree
-    this.leafTexture = new CGFtexture(this, 'textures/leaves.jpg');
-    this.trunkTexture = new CGFtexture(this, 'textures/tree-trunk.jpg');
-    this.sampleTree = new MyTree(this, 0.2, 5, [0.133, 0.545, 0.133], 0, 'x', this.leafTexture, this.trunkTexture);
+    this.leafTexture1 = new CGFtexture(this, 'textures/leaves3.jpg');
+    this.leafTexture2 = new CGFtexture(this, 'textures/leaves3.jpg'); 
+    this.leafTexture3 = new CGFtexture(this, 'textures/leaves3.jpg'); 
+    this.leafTextures = [this.leafTexture1, this.leafTexture2, this.leafTexture3];
+    this.sampleTree = new MyTree(this, 0.2, 5, [0.133, 0.545, 0.133], 0, 'x', this.leafTextures, this.trunkTexture);
     
     // Create a forest
-    this.forest = new MyForest(this, 4, 5, 30, 30, this.leafTexture, this.trunkTexture);
+    this.forest = new MyForest(this, 4, 5, 30, 30, this.leafTextures, this.trunkTexture);
   }
   initLights() {
     // Main light
@@ -194,10 +206,19 @@ export class MyScene extends CGFscene {
     // Display the panorama
     this.panorama.display();
     
+    // Exibir o plano no método display
+    this.pushMatrix();
+    this.translate(0, -0.1, 0); // Posicione o plano ligeiramente abaixo do edifício e da floresta
+    this.rotate(-Math.PI / 2, 1, 0, 0); // Rotacione o plano para que fique no eixo XZ
+    this.scale(100, 100, 1); // Escale o plano para cobrir uma área grande
+    this.groundAppearance.apply(); // Aplique a textura do plano
+    this.groundPlane.display();
+    this.popMatrix();
+        
     // Display the building
     this.pushMatrix();
     this.translate(0, 0, 20);
-    this.scale(2, 2, 2);
+    this.scale(4, 4, 4);
     this.building.display();
     this.popMatrix();
     
@@ -209,13 +230,13 @@ export class MyScene extends CGFscene {
   }
 
   regenerateForest() {
-    // Recreate the forest with the same parameters
+    // Recreate the forest with the same parameters, passing the array of leaf textures
     this.forest = new MyForest(
-        this, 
-        4, 5, 
-        30, 30, 
-        this.leafTexture, 
-        this.trunkTexture
+      this,
+      4, 5,
+      30, 30,
+      this.leafTextures, // Pass the array here
+      this.trunkTexture
     );
   }
 }
