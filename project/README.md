@@ -17,3 +17,8 @@ Acumular a difusa na textura
 a window estar um bocadinho a frente da fachada para evitar colisao de geometrias
 adicionar textura à fachada do mybuilding
 posso adicionar mais parametros ao mybuilding
+panorama tentar so usar a parte do ceu
+as arvores as piramides terem o numero de lados por exemplo de 4-8
+na textura das folhas nas copas tirando a de cima adicionar um gradiente na parte de cima para parecer que esta com sombra
+tentar adicionar a sombra da arvore no chao com o centro preto e os cantos claros e diminuir a opacidade da imagem
+
