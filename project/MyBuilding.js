@@ -27,7 +27,7 @@ export class MyBuilding extends CGFobject {
         this.color = color;
         
         // Create helipad texture
-        this.helipadTexture = new CGFtexture(scene, 'textures/heliportpad.png');
+        this.helipadTexture = new CGFtexture(scene, 'textures/heliportpad2.jpg');
         
         // Create sign texture
         this.signTexture = new CGFtexture(scene, 'textures/bombeiros.jpg');
