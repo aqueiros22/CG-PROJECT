@@ -21,4 +21,4 @@ panorama tentar so usar a parte do ceu
 as arvores as piramides terem o numero de lados por exemplo de 4-8
 na textura das folhas nas copas tirando a de cima adicionar um gradiente na parte de cima para parecer que esta com sombra
 tentar adicionar a sombra da arvore no chao com o centro preto e os cantos claros e diminuir a opacidade da imagem
-
+duas luzes uma no sol do nosso panorama ou na parte mais clara se nao tiver sol e outra complementar com pouco ambiente principalmente difusa e alguma especular
