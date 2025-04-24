@@ -121,11 +121,20 @@ export class MyBuilding extends CGFobject {
         this.quad.display();
         this.scene.popMatrix();
         
-        // Top face (roof with helipad)
+        // Top face 
         this.scene.pushMatrix();
         this.scene.translate(0, this.buildingHeight, 0);
         this.scene.rotate(-Math.PI/2, 1, 0, 0);
         this.scene.scale(this.centralWidth, this.depth, 1);
+        this.buildingMaterial.apply();
+        this.quad.display();
+        this.scene.popMatrix();
+
+        // Top face helipad
+        this.scene.pushMatrix();
+        this.scene.translate(0, (this.buildingHeight + 0.01), 0);
+        this.scene.rotate(-Math.PI/2, 1, 0, 0);
+        this.scene.scale(this.centralWidth / 2, this.depth / 2, 1);
         this.helipadMaterial.apply();
         this.quad.display();
         this.scene.popMatrix();
