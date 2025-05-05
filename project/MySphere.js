@@ -6,12 +6,14 @@ import { CGFobject } from '../lib/CGF.js';
  * @param scene - Reference to MyScene object
  * @param slices - Number of divisions around the Y axis
  * @param stacks - Number of divisions from the equator to each pole
+ * @param hemisphere - Whether to create only the top hemisphere (default: false)
  */
 export class MySphere extends CGFobject {
-    constructor(scene, slices, stacks) {
+    constructor(scene, slices, stacks, hemisphere = false) {
         super(scene);
         this.slices = slices || 16;
         this.stacks = stacks || 8;
+        this.hemisphere = hemisphere;
         this.initBuffers();
     }
 
@@ -22,7 +24,11 @@ export class MySphere extends CGFobject {
         this.texCoords = [];
 
         // Generate vertices, normals, and texture coordinates
-        for (let stack = 0; stack <= this.stacks; stack++) {
+        // If hemisphere is true, only generate the top half (phi from 0 to PI/2)
+        const startStack = 0;
+        const endStack = this.hemisphere ? this.stacks / 2 : this.stacks;
+
+        for (let stack = startStack; stack <= endStack; stack++) {
             // Angle from Y-axis (0 at north pole, PI at south pole)
             const phi = (Math.PI * stack) / this.stacks;
             
@@ -42,15 +48,20 @@ export class MySphere extends CGFobject {
                 this.normals.push(x, y, z);
                 
                 // Texture coordinates - map the longitude and latitude to S and T
-                // For Earth texture, we need to flip the S coordinate
+                // For panorama texture, we need to adjust the S coordinate
                 const s = 1 - (slice / this.slices);
-                const t = stack / this.stacks;
+                
+                // For hemisphere, adjust T coordinate to only use the top half of the texture
+                const t = this.hemisphere ? 
+                    stack / (this.stacks / 2) * 0.5 : // Map to 0-0.5 for top half of texture
+                    stack / this.stacks;
+                
                 this.texCoords.push(s, t);
             }
         }
 
-        // Generate indices - REVERSED winding order to make the texture visible from outside
-        for (let stack = 0; stack < this.stacks; stack++) {
+        // Generate indices - REVERSED winding order to make the texture visible from inside
+        for (let stack = 0; stack < endStack; stack++) {
             for (let slice = 0; slice < this.slices; slice++) {
                 const first = stack * (this.slices + 1) + slice;
                 const second = first + this.slices + 1;
@@ -73,10 +84,18 @@ export class MySphere extends CGFobject {
     updateTexCoords(ampS, ampT) {
         this.texCoords = [];
         
-        for (let stack = 0; stack <= this.stacks; stack++) {
+        const startStack = 0;
+        const endStack = this.hemisphere ? this.stacks / 2 : this.stacks;
+        
+        for (let stack = startStack; stack <= endStack; stack++) {
             for (let slice = 0; slice <= this.slices; slice++) {
-                const s = 1 - (slice / this.slices) / ampS;
-                const t = (stack / this.stacks) / ampT;
+                const s = (1 - (slice / this.slices)) / ampS;
+                
+                // For hemisphere, adjust T coordinate to only use the top half of the texture
+                const t = this.hemisphere ? 
+                    (stack / (this.stacks / 2) * 0.5) / ampT : // Map to 0-0.5 for top half
+                    (stack / this.stacks) / ampT;
+                
                 this.texCoords.push(s, t);
             }
         }

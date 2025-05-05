@@ -48,8 +48,10 @@ export class MyForest extends CGFobject {
 
                 // Random tree parameters
                 const trunkRadius = 0.15 + Math.random() * 0.15; // 0.15 to 0.3
-                const treeHeight = 3.5 + Math.random() * 3.5; // 3.5 to 7
-
+                
+                // Increased tree height range - make trees taller
+                const treeHeight = 7.5 + Math.random() * 4.5; // 5.5 to 10 (previously 3.5 to 7)
+                
                 // Random leaf color (shades of green, yellow, and a touch of brown)
                 const leafR = 0.1 + Math.random() * 0.3;   // Greenish-brown to green
                 const leafG = 0.4 + Math.random() * 0.4;   // Medium to bright green
@@ -81,7 +83,7 @@ export class MyForest extends CGFobject {
                         leafColor,
                         inclination,
                         inclinationAxis,
-                        randomLeafTexture, // Use the randomly selected texture
+                        randomLeafTexture,
                         this.trunkTexture,
                         trunkColor
                     )

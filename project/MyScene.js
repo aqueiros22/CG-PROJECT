@@ -5,6 +5,7 @@ import { MyPanorama } from "./MyPanorama.js";
 import { MyBuilding } from "./MyBuilding.js";
 import { MyForest } from "./MyForest.js";
 import { MyTree } from "./MyTree.js";
+import { MyHeli } from "./MyHeli.js";
 
 /**
  * MyScene
@@ -15,6 +16,7 @@ export class MyScene extends CGFscene {
     super();
     this.earthRotationSpeed = 0.1; // Degrees per update
     this.earthRotation = 0;
+    this.lastUpdateTime = 0;
   }
   init(application) {
     super.init(application);
@@ -58,11 +60,11 @@ export class MyScene extends CGFscene {
     this.earthAppearance.setTextureWrap('REPEAT', 'REPEAT');
     
     // Create a panorama texture
-    this.panoramaTexture = new CGFtexture(this, "textures/panorama3.jpg");
+    this.panoramaTexture = new CGFtexture(this, "textures/panorama.jpg");
     
     // Create the ground plane
-    this.groundPlane = new MyPlane(this, 64, 0, 1, 0, 1); // 64 divisões para suavidade
-    this.groundTexture = new CGFtexture(this, 'textures/ground.jpg'); // Textura para o plano
+    this.groundPlane = new MyPlane(this, 64, 0, 20, 0, 20); // Increase texture repetition (0,20,0,20)
+    this.groundTexture = new CGFtexture(this, 'textures/ground.jpg');
     this.groundAppearance = new CGFappearance(this);
     this.groundAppearance.setAmbient(0.3, 0.3, 0.3, 1.0);
     this.groundAppearance.setDiffuse(0.7, 0.7, 0.7, 1.0);
@@ -94,6 +96,12 @@ export class MyScene extends CGFscene {
     
     // Create a forest
     this.forest = new MyForest(this, 4, 5, 30, 30, this.leafTextures, this.trunkTexture);
+
+    // Create the helicopter
+    this.helicopter = new MyHeli(this);
+    // Position it on the heliport of the building (adjust these values to match your building's heliport position)
+    this.helicopter.position = [0, 16, 20]; // Increased Y value to place it on the heliport
+    this.helicopter.altitude = 0.5; // Slight altitude to avoid clipping with the heliport
   }
   initLights() {
     // Main light
@@ -123,8 +131,8 @@ export class MyScene extends CGFscene {
     this.camera = new CGFcamera(
       1.5,  // Field of view
       0.1,  // Near clipping plane
-      1000, // Far clipping plane
-      vec3.fromValues(0, 5, 50), // Camera position - looking at the building
+      2500, // Far clipping plane - increased to see the entire ground plane
+      vec3.fromValues(0, 5, 50), // Camera position
       vec3.fromValues(0, 0, 0)   // Target position
     );
   }
@@ -166,6 +174,77 @@ export class MyScene extends CGFscene {
       text += " D ";
     }
 
+    // Helicopter controls
+    if (this.gui.isKeyPressed("KeyI")) {
+      // Move forward
+      this.helicopter.moveForward(0.5);
+      keysPressed = true;
+      text += " I ";
+    }
+
+    if (this.gui.isKeyPressed("KeyK")) {
+      // Move backward
+      this.helicopter.moveForward(-0.5);
+      keysPressed = true;
+      text += " K ";
+    }
+
+    if (this.gui.isKeyPressed("KeyJ")) {
+      // Rotate left
+      this.helicopter.rotate(-0.05);
+      keysPressed = true;
+      text += " J ";
+    }
+
+    if (this.gui.isKeyPressed("KeyL")) {
+      // Rotate right
+      this.helicopter.rotate(0.05);
+      keysPressed = true;
+      text += " L ";
+    }
+
+    if (this.gui.isKeyPressed("KeyU")) {
+      // Move up
+      this.helicopter.moveUp(0.3);
+      keysPressed = true;
+      text += " U ";
+    }
+
+    if (this.gui.isKeyPressed("KeyO")) {
+      // Move down
+      this.helicopter.moveUp(-0.3);
+      keysPressed = true;
+      text += " O ";
+    }
+
+    if (this.gui.isKeyPressed("KeyT")) {
+      // Take off
+      this.helicopter.takeOff();
+      keysPressed = true;
+      text += " T ";
+    }
+
+    if (this.gui.isKeyPressed("KeyG")) {
+      // Land
+      this.helicopter.land();
+      keysPressed = true;
+      text += " G ";
+    }
+
+    if (this.gui.isKeyPressed("KeyB")) {
+      // Drop bucket
+      this.helicopter.dropBucket();
+      keysPressed = true;
+      text += " B ";
+    }
+
+    if (this.gui.isKeyPressed("KeyN")) {
+      // Pick up bucket
+      this.helicopter.pickupBucket();
+      keysPressed = true;
+      text += " N ";
+    }
+
     if (keysPressed)
       console.log(text);
   }
@@ -178,6 +257,10 @@ export class MyScene extends CGFscene {
     if (this.earthRotation >= 360) {
         this.earthRotation = 0;
     }
+
+    // Update helicopter
+    this.helicopter.update(t - this.lastUpdateTime);
+    this.lastUpdateTime = t;
   }
 
   setDefaultAppearance() {
@@ -208,10 +291,11 @@ export class MyScene extends CGFscene {
     
     // Exibir o plano no método display
     this.pushMatrix();
-    this.translate(0, -0.1, 0); // Posicione o plano ligeiramente abaixo do edifício e da floresta
-    this.rotate(-Math.PI / 2, 1, 0, 0); // Rotacione o plano para que fique no eixo XZ
-    this.scale(100, 100, 1); // Escale o plano para cobrir uma área grande
-    this.groundAppearance.apply(); // Aplique a textura do plano
+    // Position the ground plane exactly at y=0 (horizon level)
+    this.translate(0, 0, 0);
+    this.rotate(-Math.PI / 2, 1, 0, 0); // Rotate to lie on the XZ plane
+    this.scale(2000, 2000, 1); // Make it extremely large to ensure it covers the entire panorama
+    this.groundAppearance.apply();
     this.groundPlane.display();
     this.popMatrix();
         
@@ -226,6 +310,11 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.translate(0, 0, -20); // Position the forest behind the camera
     this.forest.display();
+    this.popMatrix();
+
+    // Display the helicopter
+    this.pushMatrix();
+    this.helicopter.display();
     this.popMatrix();
   }
 

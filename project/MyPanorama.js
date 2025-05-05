@@ -13,8 +13,8 @@ export class MyPanorama extends CGFobject {
         this.scene = scene;
         this.texture = texture;
         
-        // Create an inverted sphere
-        this.sphere = new MySphere(this.scene, 32, 16);
+        // Create a hemisphere (half sphere) for the sky instead of a full sphere
+        this.sphere = new MySphere(this.scene, 32, 8, true); // Added parameter for hemisphere
         
         // Create material with only emissive component
         this.material = new CGFappearance(this.scene);
@@ -59,7 +59,7 @@ export class MyPanorama extends CGFobject {
         // Set depth function to ALWAYS to ensure panorama is drawn behind everything
         this.scene.gl.depthFunc(this.scene.gl.ALWAYS);
         
-        // Scale to create a large sphere (radius 200)
+        // Scale to create a large hemisphere (radius 200)
         this.scene.scale(200, 200, 200);
         
         // Invert the sphere to make it visible from inside
@@ -68,7 +68,7 @@ export class MyPanorama extends CGFobject {
         // Apply material with the panorama texture
         this.material.apply();
         
-        // Display the sphere
+        // Display the hemisphere
         this.sphere.display();
         
         // Restore normal rendering

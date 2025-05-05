@@ -25,6 +25,12 @@ export class MyInterface extends CGFinterface {
         const forestFolder = this.gui.addFolder('Forest');
         forestFolder.add(this.scene, 'regenerateForest').name('Regenerate Forest');
         
+        // Add helicopter controls
+        const heliFolder = this.gui.addFolder('Helicopter');
+        heliFolder.add(this.scene.helicopter, 'rotationSpeed', 1, 20).name('Rotor Speed');
+        heliFolder.add(this, 'focusOnHelicopter').name('Focus Camera on Helicopter');
+        heliFolder.open();
+        
         this.initKeys();
 
         return true;
@@ -55,5 +61,20 @@ export class MyInterface extends CGFinterface {
     isKeyPressed(keyCode) {
         // returns true if a key is marked as pressed, false otherwise
         return this.activeKeys[keyCode] || false;
+    }
+
+    focusOnHelicopter() {
+        // Position the camera to view the helicopter
+        const heli = this.scene.helicopter;
+        this.scene.camera.position = [
+            heli.position[0] - 20 * Math.sin(heli.orientation),
+            heli.position[1] + heli.altitude + 10,
+            heli.position[2] - 20 * Math.cos(heli.orientation)
+        ];
+        this.scene.camera.target = [
+            heli.position[0],
+            heli.position[1] + heli.altitude,
+            heli.position[2]
+        ];
     }
 }
