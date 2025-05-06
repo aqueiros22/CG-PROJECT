@@ -7,6 +7,7 @@ import { MyForest } from "./MyForest.js";
 import { MyTree } from "./MyTree.js";
 import { MyHeli } from "./MyHeli.js";
 import { MyLake } from "./MyLake.js";
+import { MyRocks } from "./MyRocks.js";
 
 /**
  * MyScene
@@ -106,6 +107,9 @@ export class MyScene extends CGFscene {
 
     // Create the lake
     this.lake = new MyLake(this, 45, 40, [0, 0.1, 60]);
+
+    // Create rocks around the lake
+    this.rocks = new MyRocks(this, 80, this.lake.position, this.lake.width, this.lake.length);
   }
   initLights() {
     // Main light
@@ -322,6 +326,11 @@ export class MyScene extends CGFscene {
     // Display the lake
     this.pushMatrix();
     this.lake.display();
+    this.popMatrix();
+
+    // Display the rocks
+    this.pushMatrix();
+    this.rocks.display();
     this.popMatrix();
 
     // Display the helicopter
