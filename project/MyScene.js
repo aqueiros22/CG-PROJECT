@@ -142,65 +142,79 @@ export class MyScene extends CGFscene {
     const speed = 2;
 
     // Camera movement
-    if (this.gui.isKeyPressed("KeyW")) {
+    if (this.gui.isKeyPressed("ArrowUp")) {
       // Move forward
       this.camera.position[2] -= speed;
       this.camera.target[2] -= speed;
+      keysPressed = true;
+      text += " ↑ ";
+    }
+
+    if (this.gui.isKeyPressed("ArrowDown")) {
+      // Move backward
+      this.camera.position[2] += speed;
+      this.camera.target[2] += speed;
+      keysPressed = true;
+      text += " ↓ ";
+    }
+
+    if (this.gui.isKeyPressed("ArrowLeft")) {
+      // Move left
+      this.camera.position[0] -= speed;
+      this.camera.target[0] -= speed;
+      keysPressed = true;
+      text += " ← ";
+    }
+
+    if (this.gui.isKeyPressed("ArrowRight")) {
+      // Move right
+      this.camera.position[0] += speed;
+      this.camera.target[0] += speed;
+      keysPressed = true;
+      text += " → ";
+    }
+
+    // Helicopter controls
+    if (this.gui.isKeyPressed("KeyP")) {
+      // Take off / Ascend
+      this.helicopter.takeOff();
+      keysPressed = true;
+      text += " P ";
+    }
+
+    if (this.gui.isKeyPressed("KeyL")) {
+      // Land / Descend to water
+      this.helicopter.land();
+      keysPressed = true;
+      text += " L ";
+    }
+
+    if (this.gui.isKeyPressed("KeyW")) {
+      // Move forward in the direction the camera is facing
+      this.helicopter.moveRelativeToCamera(0.5);
       keysPressed = true;
       text += " W ";
     }
 
     if (this.gui.isKeyPressed("KeyS")) {
-      // Move backward
-      this.camera.position[2] += speed;
-      this.camera.target[2] += speed;
+      // Move backward in the direction the camera is facing
+      this.helicopter.moveRelativeToCamera(-0.5);
       keysPressed = true;
       text += " S ";
     }
 
-    if (this.gui.isKeyPressed("KeyA")) {
-      // Move left
-      this.camera.position[0] -= speed;
-      this.camera.target[0] -= speed;
-      keysPressed = true;
-      text += " A ";
-    }
-
     if (this.gui.isKeyPressed("KeyD")) {
-      // Move right
-      this.camera.position[0] += speed;
-      this.camera.target[0] += speed;
+      // Rotate right
+      this.helicopter.rotate(0.05 * this.helicopter.speedFactor);
       keysPressed = true;
       text += " D ";
     }
 
-    // Helicopter controls
-    if (this.gui.isKeyPressed("KeyI")) {
-      // Move forward
-      this.helicopter.moveForward(0.5);
-      keysPressed = true;
-      text += " I ";
-    }
-
-    if (this.gui.isKeyPressed("KeyK")) {
-      // Move backward
-      this.helicopter.moveForward(-0.5);
-      keysPressed = true;
-      text += " K ";
-    }
-
-    if (this.gui.isKeyPressed("KeyJ")) {
+    if (this.gui.isKeyPressed("KeyA")) {
       // Rotate left
-      this.helicopter.rotate(-0.05);
+      this.helicopter.rotate(-0.05 * this.helicopter.speedFactor);
       keysPressed = true;
-      text += " J ";
-    }
-
-    if (this.gui.isKeyPressed("KeyL")) {
-      // Rotate right
-      this.helicopter.rotate(0.05);
-      keysPressed = true;
-      text += " L ";
+      text += " A ";
     }
 
     if (this.gui.isKeyPressed("KeyU")) {
@@ -215,20 +229,6 @@ export class MyScene extends CGFscene {
       this.helicopter.moveUp(-0.3);
       keysPressed = true;
       text += " O ";
-    }
-
-    if (this.gui.isKeyPressed("KeyT")) {
-      // Take off
-      this.helicopter.takeOff();
-      keysPressed = true;
-      text += " T ";
-    }
-
-    if (this.gui.isKeyPressed("KeyG")) {
-      // Land
-      this.helicopter.land();
-      keysPressed = true;
-      text += " G ";
     }
 
     if (this.gui.isKeyPressed("KeyB")) {
