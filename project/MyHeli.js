@@ -57,7 +57,7 @@ export class MyHeli extends CGFobject {
         // Movement parameters
         this.speedFactor = 1.0; // Default speed factor
         this.heliportPosition = [0, 16, 20]; // Position of the heliport
-        this.lakePosition = [0, 0, -20]; // Position of the lake (adjust as needed)
+        this.lakePosition = [0, 0.1, 60]; // Match the updated lake position
         
         // Create primitives
         this.initPrimitives();

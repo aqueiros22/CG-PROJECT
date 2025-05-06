@@ -6,6 +6,7 @@ import { MyBuilding } from "./MyBuilding.js";
 import { MyForest } from "./MyForest.js";
 import { MyTree } from "./MyTree.js";
 import { MyHeli } from "./MyHeli.js";
+import { MyLake } from "./MyLake.js";
 
 /**
  * MyScene
@@ -102,6 +103,9 @@ export class MyScene extends CGFscene {
     // Position it on the heliport of the building (adjust these values to match your building's heliport position)
     this.helicopter.position = [0, 16, 20]; // Increased Y value to place it on the heliport
     this.helicopter.altitude = 0.5; // Slight altitude to avoid clipping with the heliport
+
+    // Create the lake
+    this.lake = new MyLake(this, 45, 40, [0, 0.1, 60]);
   }
   initLights() {
     // Main light
@@ -261,6 +265,9 @@ export class MyScene extends CGFscene {
     // Update helicopter
     this.helicopter.update(t - this.lastUpdateTime);
     this.lastUpdateTime = t;
+
+    // Update lake animation
+    this.lake.update(t);
   }
 
   setDefaultAppearance() {
@@ -310,6 +317,11 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.translate(0, 0, -20); // Position the forest behind the camera
     this.forest.display();
+    this.popMatrix();
+
+    // Display the lake
+    this.pushMatrix();
+    this.lake.display();
     this.popMatrix();
 
     // Display the helicopter
