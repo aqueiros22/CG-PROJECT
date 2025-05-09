@@ -105,7 +105,6 @@ export class MySmoke extends CGFobject {
      * @param {number} t - Current time in milliseconds
      */
     update(t) {
-        if (!this.isActive) return;
         
         // Initialize start time if needed
         if (this.startTime === 0) {
@@ -118,13 +117,11 @@ export class MySmoke extends CGFobject {
         // Check if effect duration has expired
         if (elapsedTime > this.duration) {
             this.isActive = false;
-            return;
         }
         
         // Calculate time delta
         if (this.lastTime === 0) {
             this.lastTime = t;
-            return;
         }
         
         const deltaTime = t - this.lastTime;
@@ -149,12 +146,13 @@ export class MySmoke extends CGFobject {
                     particle.active = false;
                     
                     // Reset particle for reuse if effect is still active
-                    if (elapsedTime < this.duration - 2000) {
+                    if (elapsedTime < this.duration - 3000) {
                         this.resetParticle(particle);
                     }
                 }
             }
         }
+        if (!this.isActive) return;
     }
     
     /**

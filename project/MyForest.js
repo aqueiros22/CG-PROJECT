@@ -47,7 +47,7 @@ export class MyForest extends CGFobject {
                 const offsetZ = (Math.random() - 0.5) * 0.6 * cellDepth;
 
                 // Random tree parameters
-                const trunkRadius = 0.15 + Math.random() * 0.15; // 0.15 to 0.3
+                const trunkRadius = 0.35 + Math.random() * 0.15; // 0.15 to 0.3
                 
                 // Increased tree height range - make trees taller
                 const treeHeight = 7.5 + Math.random() * 4.5; // 5.5 to 10 (previously 3.5 to 7)

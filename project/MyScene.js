@@ -95,10 +95,13 @@ export class MyScene extends CGFscene {
     this.leafTexture2 = new CGFtexture(this, 'textures/leaves3.jpg'); 
     this.leafTexture3 = new CGFtexture(this, 'textures/leaves3.jpg'); 
     this.leafTextures = [this.leafTexture1, this.leafTexture2, this.leafTexture3];
+    this.trunkTexture = new CGFtexture(this, 'textures/tree-trunk.jpg');
     this.sampleTree = new MyTree(this, 0.2, 5, [0.133, 0.545, 0.133], 0, 'x', this.leafTextures, this.trunkTexture);
     
     // Create a forest
-    this.forest = new MyForest(this, 4, 5, 30, 30, this.leafTextures, this.trunkTexture);
+    this.right_forest = new MyForest(this, 4, 5, 30, 40, this.leafTextures, this.trunkTexture);
+    this.left_forest = new MyForest(this, 4, 5, 30, 40, this.leafTextures, this.trunkTexture);
+    this.back_forest = new MyForest(this, 8, 10, 150, 30, this.leafTextures, this.trunkTexture);
 
     // Create the helicopter
     this.helicopter = new MyHeli(this);
@@ -324,10 +327,22 @@ export class MyScene extends CGFscene {
     this.building.display();
     this.popMatrix();
     
-    // Display the forest
+    // Display the right forest
     this.pushMatrix();
-    this.translate(60, 0, 20); // Position the forest behind the camera
-    this.forest.display();
+    this.translate(50, 0, 30); // Position the forest behind the camera
+    this.right_forest.display();
+    this.popMatrix();
+
+    // Display the left forest
+    this.pushMatrix();
+    this.translate(-50, 0, 30); // Position the forest behind the camera
+    this.left_forest.display();
+    this.popMatrix();
+
+    // Display the back forest
+    this.pushMatrix();
+    this.translate(0, 0, -10); // Position the forest behind the camera
+    this.back_forest.display();
     this.popMatrix();
 
     // Display the lake
@@ -357,7 +372,7 @@ export class MyScene extends CGFscene {
       this,
       4, 5,
       30, 30,
-      this.leafTextures, // Pass the array here
+      this.leafTextures,
       this.trunkTexture
     );
   }

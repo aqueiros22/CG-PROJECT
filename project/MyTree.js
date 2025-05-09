@@ -44,14 +44,22 @@ export class MyTree extends CGFobject {
      * Initialize materials for trunk and crown
      */
     initMaterials() {
-        // Trunk material (brighter brown)
+        // Trunk material - Brighter version
         this.trunkMaterial = new CGFappearance(this.scene);
-        this.trunkMaterial.setAmbient(0.5, 0.3, 0.1, 1.0); // Brighter ambient color
-        this.trunkMaterial.setDiffuse(0.7, 0.4, 0.2, 1.0); // Brighter diffuse color
-        this.trunkMaterial.setSpecular(0.1, 0.1, 0.1, 1.0);
+        
+        // Increase ambient component for overall brightness
+        this.trunkMaterial.setAmbient(0.6, 0.4, 0.2, 1.0);
+        
+        // Increase diffuse component for better light response
+        this.trunkMaterial.setDiffuse(0.8, 0.5, 0.3, 1.0);
+        
+        // Add a slight specular highlight
+        this.trunkMaterial.setSpecular(0.2, 0.1, 0.05, 1.0);
+        
+        // Lower shininess for a more natural wood look
         this.trunkMaterial.setShininess(5.0);
         
-        // If a trunk texture was provided, apply it to the trunk material
+        // Apply trunk texture if provided
         if (this.trunkTexture) {
             this.trunkMaterial.setTexture(this.trunkTexture);
             this.trunkMaterial.setTextureWrap('REPEAT', 'REPEAT');
@@ -96,11 +104,7 @@ export class MyTree extends CGFobject {
         }
         
         // Draw trunk
-        this.scene.pushMatrix();
-        this.scene.scale(this.trunkRadius, this.trunkHeight, this.trunkRadius);
-        this.trunkMaterial.apply();
-        this.trunk.display();
-        this.scene.popMatrix();
+        this.displayTrunk();
         
         // Draw crown (multiple pyramids)
         this.crownMaterial.apply();
@@ -128,6 +132,35 @@ export class MyTree extends CGFobject {
             // Decrease radius for higher layers
             currentRadius *= 0.85;
         }
+        
+        this.scene.popMatrix();
+    }
+    
+    displayTrunk() {
+        this.trunkMaterial.apply();
+        
+        this.scene.pushMatrix();
+        
+        // Apply inclination if specified
+        if (this.inclination > 0) {
+            if (this.inclinationAxis === 'x') {
+                this.scene.rotate(this.inclination * Math.PI / 180, 1, 0, 0);
+            } else {
+                this.scene.rotate(this.inclination * Math.PI / 180, 0, 0, 1);
+            }
+        }
+        
+        // Scale to the desired radius and height
+        this.scene.scale(this.trunkRadius, this.trunkHeight, this.trunkRadius);
+        
+        // If we have a texture, set texture wrapping
+        if (this.trunkTexture) {
+            // Set texture wrapping to repeat
+            this.trunkMaterial.setTextureWrap('REPEAT', 'REPEAT');
+        }
+        
+        // Display the trunk
+        this.trunk.display();
         
         this.scene.popMatrix();
     }

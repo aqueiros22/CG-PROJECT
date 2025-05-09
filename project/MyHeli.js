@@ -471,14 +471,14 @@ export class MyHeli extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(-this.bodyLength/2 - this.tailLength + 1, this.bodyHeight/2, 0);
         this.scene.rotate(Math.PI/2, 1, 0, 0);
-        this.scene.scale(1.5, 0.1, 1.5);
+        this.scene.scale(1, 0.1, 1);
         this.bodyMaterial.apply();
         this.cylinder.display();
         this.scene.popMatrix();
         
         // Draw tail rotor hub
         this.scene.pushMatrix();
-        this.scene.translate(-this.bodyLength/2 - this.tailLength + 0.5, this.bodyHeight/2, 0.5);
+        this.scene.translate(-this.bodyLength/2 - this.tailLength + 1, this.bodyHeight/2, 0.27);
         this.scene.scale(0.3, 0.3, 0.3);
         this.rotorMaterial.apply();
         this.sphere.display();
@@ -486,14 +486,14 @@ export class MyHeli extends CGFobject {
         
         // Draw tail rotor blades
         this.scene.pushMatrix();
-        this.scene.translate(-this.bodyLength/2 - this.tailLength + 0.5, this.bodyHeight/2, 0.5);
+        this.scene.translate(-this.bodyLength/2 - this.tailLength + 1, this.bodyHeight/2, 0.27);
         this.scene.rotate(this.tailRotorAngle * Math.PI/180, 0, 0, 1);
         
         // Blade 1
         this.scene.pushMatrix();
         this.scene.rotate(0, 0, 0, 1);
-        this.scene.translate(0, this.tailRotorRadius, 0);
-        this.scene.scale(0.2, this.tailRotorRadius, 0.05);
+        this.scene.translate(0, this.tailRotorRadius - 0.8, 0);
+        this.scene.scale(0.2, this.tailRotorRadius + 0.3, 0.05);
         this.rotorMaterial.apply();
         this.cylinder.display();
         this.scene.popMatrix();
@@ -501,8 +501,8 @@ export class MyHeli extends CGFobject {
         // Blade 2
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI, 0, 0, 1);
-        this.scene.translate(0, this.tailRotorRadius, 0);
-        this.scene.scale(0.2, this.tailRotorRadius, 0.05);
+        this.scene.translate(0, this.tailRotorRadius - 0.8, 0);
+        this.scene.scale(0.2, this.tailRotorRadius + 0.3, 0.05);
         this.rotorMaterial.apply();
         this.cylinder.display();
         this.scene.popMatrix();
@@ -533,8 +533,8 @@ export class MyHeli extends CGFobject {
         // Blade 1
         this.scene.pushMatrix();
         this.scene.rotate(0, 0, 1, 0);
-        this.scene.translate(this.rotorRadius, 0, 0);
-        this.scene.scale(this.rotorRadius, 0.1, 0.5);
+        this.scene.translate(this.rotorRadius - 1, 0, 0);
+        this.scene.scale(this.rotorRadius - 1.2, 0.1, 0.5);
         this.rotorMaterial.apply();
         this.cylinder.display();
         this.scene.popMatrix();
@@ -542,8 +542,8 @@ export class MyHeli extends CGFobject {
         // Blade 2
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI, 0, 1, 0);
-        this.scene.translate(this.rotorRadius, 0, 0);
-        this.scene.scale(this.rotorRadius, 0.1, 0.5);
+        this.scene.translate(this.rotorRadius - 1, 0, 0);
+        this.scene.scale(this.rotorRadius - 1.2, 0.1, 0.5);
         this.rotorMaterial.apply();
         this.cylinder.display();
         this.scene.popMatrix();
@@ -551,8 +551,8 @@ export class MyHeli extends CGFobject {
         // Blade 3
         this.scene.pushMatrix();
         this.scene.rotate(Math.PI/2, 0, 1, 0);
-        this.scene.translate(this.rotorRadius, 0, 0);
-        this.scene.scale(this.rotorRadius, 0.1, 0.5);
+        this.scene.translate(this.rotorRadius - 1, 0, 0);
+        this.scene.scale(this.rotorRadius - 1.2, 0.1, 0.5);
         this.rotorMaterial.apply();
         this.cylinder.display();
         this.scene.popMatrix();
@@ -560,8 +560,8 @@ export class MyHeli extends CGFobject {
         // Blade 4
         this.scene.pushMatrix();
         this.scene.rotate(-Math.PI/2, 0, 1, 0);
-        this.scene.translate(this.rotorRadius, 0, 0);
-        this.scene.scale(this.rotorRadius, 0.1, 0.5);
+        this.scene.translate(this.rotorRadius - 1, 0, 0);
+        this.scene.scale(this.rotorRadius - 1.2, 0.1, 0.5);
         this.rotorMaterial.apply();
         this.cylinder.display();
         this.scene.popMatrix();
@@ -582,51 +582,35 @@ export class MyHeli extends CGFobject {
     drawLandingGear() {
         this.gearMaterial.apply();
         
-        // Left skid
-        this.scene.pushMatrix();
-        this.scene.translate(0, -this.bodyHeight/2 - 0.5, -this.bodyWidth/2 - 0.3);
-        this.scene.rotate(Math.PI/2, 1, 0, 0);
-        this.scene.scale(0.15, 0.15, 1.0);
-        this.cylinder.display();
-        this.scene.popMatrix();
-        
-        // Right skid
-        this.scene.pushMatrix();
-        this.scene.translate(0, -this.bodyHeight/2 - 0.5, this.bodyWidth/2 + 0.3);
-        this.scene.rotate(Math.PI/2, 1, 0, 0);
-        this.scene.scale(0.15, 0.15, 1.0);
-        this.cylinder.display();
-        this.scene.popMatrix();
-        
         // Front left strut
         this.scene.pushMatrix();
-        this.scene.translate(this.bodyLength/4, -this.bodyHeight/4, -this.bodyWidth/2);
+        this.scene.translate(this.bodyLength/4, -this.bodyHeight/4 - 1, -this.bodyWidth/2);
         this.scene.rotate(Math.PI/8, 1, 0, 0);
-        this.scene.scale(0.1, 0.6, 0.1);
+        this.scene.scale(0.1, 1, 0.1);
         this.cylinder.display();
         this.scene.popMatrix();
         
         // Front right strut
         this.scene.pushMatrix();
-        this.scene.translate(this.bodyLength/4, -this.bodyHeight/4, this.bodyWidth/2);
+        this.scene.translate(this.bodyLength/4, -this.bodyHeight/4 - 1, this.bodyWidth/2);
         this.scene.rotate(-Math.PI/8, 1, 0, 0);
-        this.scene.scale(0.1, 0.6, 0.1);
+        this.scene.scale(0.1, 1, 0.1);
         this.cylinder.display();
         this.scene.popMatrix();
         
         // Rear left strut
         this.scene.pushMatrix();
-        this.scene.translate(-this.bodyLength/4, -this.bodyHeight/4, -this.bodyWidth/2);
+        this.scene.translate(-this.bodyLength/4, -this.bodyHeight/4 - 1, -this.bodyWidth/2);
         this.scene.rotate(Math.PI/8, 1, 0, 0);
-        this.scene.scale(0.1, 0.6, 0.1);
+        this.scene.scale(0.1, 1, 0.1);
         this.cylinder.display();
         this.scene.popMatrix();
         
         // Rear right strut
         this.scene.pushMatrix();
-        this.scene.translate(-this.bodyLength/4, -this.bodyHeight/4, this.bodyWidth/2);
+        this.scene.translate(-this.bodyLength/4, -this.bodyHeight/4 - 1, this.bodyWidth/2);
         this.scene.rotate(-Math.PI/8, 1, 0, 0);
-        this.scene.scale(0.1, 0.6, 0.1);
+        this.scene.scale(0.1, 1, 0.1);
         this.cylinder.display();
         this.scene.popMatrix();
     }
@@ -651,14 +635,6 @@ export class MyHeli extends CGFobject {
         this.scene.translate(0, -this.bodyHeight/2 - 3, 0);
         this.scene.scale(0.8, 1.2, 0.8);
         this.cylinder.display();
-        this.scene.popMatrix();
-        
-        // Bucket bottom
-        this.scene.pushMatrix();
-        this.scene.translate(0, -this.bodyHeight/2 - 4.2, 0);
-        this.scene.rotate(Math.PI, 1, 0, 0);
-        this.scene.scale(0.8, 0.8, 0.8);
-        this.disk.display();
         this.scene.popMatrix();
         
         // Rope
