@@ -199,28 +199,28 @@ export class MyScene extends CGFscene {
 
     if (this.gui.isKeyPressed("KeyW")) {
       // Move forward in the direction the camera is facing
-      this.helicopter.moveRelativeToCamera(0.5);
+      this.helicopter.moveForward(0.5 );
       keysPressed = true;
       text += " W ";
     }
 
     if (this.gui.isKeyPressed("KeyS")) {
       // Move backward in the direction the camera is facing
-      this.helicopter.moveRelativeToCamera(-0.5);
+      this.helicopter.moveForward(-0.5);
       keysPressed = true;
       text += " S ";
     }
 
     if (this.gui.isKeyPressed("KeyD")) {
       // Rotate right
-      this.helicopter.rotate(0.05 * this.helicopter.speedFactor);
+      this.helicopter.rotate(-0.05 * this.helicopter.speedFactor);
       keysPressed = true;
       text += " D ";
     }
 
     if (this.gui.isKeyPressed("KeyA")) {
       // Rotate left
-      this.helicopter.rotate(-0.05 * this.helicopter.speedFactor);
+      this.helicopter.rotate(0.05 * this.helicopter.speedFactor);
       keysPressed = true;
       text += " A ";
     }

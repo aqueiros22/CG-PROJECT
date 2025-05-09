@@ -59,6 +59,19 @@ export class MyHeli extends CGFobject {
         this.heliportPosition = [0, 16, 20]; // Position of the heliport
         this.lakePosition = [0, 0.1, 60]; // Match the updated lake position
         
+        // Additional state variables for water collection
+        this.isDescendingToWater = false;
+        this.targetAltitude = 2;
+        this.previousAltitude = 0;
+        this.bucketFilled = false;
+        
+        // Add roll animation properties
+        this.rollAngle = 0;
+        this.maxRollAngle = 20 * Math.PI / 180; // 20 degrees in radians
+        this.rollRecoverySpeed = 0.02;
+        this.isRotatingLeft = false;
+        this.isRotatingRight = false;
+        
         // Create primitives
         this.initPrimitives();
         
@@ -120,7 +133,7 @@ export class MyHeli extends CGFobject {
     
     update(deltaTime) {
         // Update rotor animations
-        if (this.isFlying || this.isAscending || this.isLanding) {
+        if (this.isFlying || this.isAscending || this.isLanding || this.isDescendingToWater) {
             this.mainRotorAngle += this.rotationSpeed * (deltaTime / 50);
             this.tailRotorAngle += this.rotationSpeed * 2 * (deltaTime / 50);
             
@@ -149,7 +162,7 @@ export class MyHeli extends CGFobject {
             }
         }
         
-        // Handle automatic landing
+        // Handle automatic landing to heliport
         if (this.isLanding) {
             // Move towards heliport
             if (this.distanceToHeliport() > 1) {
@@ -173,6 +186,40 @@ export class MyHeli extends CGFobject {
             }
         }
         
+        // Handle descending to water for filling
+        if (this.isDescendingToWater) {
+            // Move towards lake center if not directly over it
+            if (this.distanceToLake() > 5) {
+                this.moveTowardsLake(0.2 * this.speedFactor);
+            } else {
+                // Descend to water level
+                if (this.altitude > 0) {
+                    this.altitude -= 0.2 * this.speedFactor;
+                    
+                    // Ensure bucket is deployed
+                    if (!this.isBucketDeployed) {
+                        this.isBucketDeployed = true;
+                    }
+                } else {
+                    // At water level, fill bucket
+                    this.altitude = this.targetAltitude;
+                    
+                    // Fill the bucket with water
+                    this.hasBucket = true;
+                    this.bucketFilled = true;
+                    console.log("Bucket filled with water");
+                    
+                    // Start ascending back to previous altitude
+                    this.isDescendingToWater = false;
+                    this.isWaterFilling = false;
+                    this.isAscending = true;
+                    this.cruisingAltitude = this.previousAltitude;
+                    
+                    console.log("Ascending back to cruising altitude");
+                }
+            }
+        }
+        
         // Handle water filling
         if (this.isWaterFilling) {
             // Fill the bucket with water
@@ -181,27 +228,41 @@ export class MyHeli extends CGFobject {
             this.isWaterFilling = false;
         }
         
-        // Handle tilt animation
+        // Handle tilt animation for forward/backward movement
         if (this.isMovingForward) {
-            // Tilt forward when moving forward
-            this.tiltAngle = -this.maxTiltAngle;
+            // Tilt forward
+            this.tiltAngle = Math.max(this.tiltAngle - 0.01 * this.speedFactor, -this.maxTiltAngle);
+            this.isMovingForward = false;
         } else if (this.isMovingBackward) {
-            // Tilt backward when moving backward
-            this.tiltAngle = this.maxTiltAngle;
+            // Tilt backward
+            this.tiltAngle = Math.min(this.tiltAngle + 0.01 * this.speedFactor, this.maxTiltAngle);
+            this.isMovingBackward = false;
         } else {
-            // Gradually return to neutral position
-            if (this.tiltAngle < 0) {
-                this.tiltAngle += this.tiltRecoverySpeed;
-                if (this.tiltAngle > 0) this.tiltAngle = 0;
-            } else if (this.tiltAngle > 0) {
-                this.tiltAngle -= this.tiltRecoverySpeed;
-                if (this.tiltAngle < 0) this.tiltAngle = 0;
+            // Recover from tilt
+            if (this.tiltAngle > 0) {
+                this.tiltAngle = Math.max(0, this.tiltAngle - this.tiltRecoverySpeed);
+            } else if (this.tiltAngle < 0) {
+                this.tiltAngle = Math.min(0, this.tiltAngle + this.tiltRecoverySpeed);
             }
         }
         
-        // Reset movement flags for next frame
-        this.isMovingForward = false;
-        this.isMovingBackward = false;
+        // Handle roll animation for left/right rotation
+        if (this.isRotatingLeft) {
+            // Roll left
+            this.rollAngle = Math.min(this.rollAngle + 0.01 * this.speedFactor, this.maxRollAngle);
+            this.isRotatingLeft = false;
+        } else if (this.isRotatingRight) {
+            // Roll right
+            this.rollAngle = Math.max(this.rollAngle - 0.01 * this.speedFactor, -this.maxRollAngle);
+            this.isRotatingRight = false;
+        } else {
+            // Recover from roll
+            if (this.rollAngle > 0) {
+                this.rollAngle = Math.max(0, this.rollAngle - this.rollRecoverySpeed);
+            } else if (this.rollAngle < 0) {
+                this.rollAngle = Math.min(0, this.rollAngle + this.rollRecoverySpeed);
+            }
+        }
     }
     
     // Calculate distance to heliport
@@ -233,6 +294,21 @@ export class MyHeli extends CGFobject {
         }
     }
     
+    // Move towards lake center
+    moveTowardsLake(speed) {
+        const dx = this.lakePosition[0] - this.position[0];
+        const dz = this.lakePosition[2] - this.position[2];
+        const distance = Math.sqrt(dx*dx + dz*dz);
+        
+        if (distance > 0) {
+            this.position[0] += (dx / distance) * speed;
+            this.position[2] += (dz / distance) * speed;
+            
+            // Update orientation to face direction of movement
+            this.orientation = Math.atan2(dx, dz);
+        }
+    }
+    
     // Methods to control the helicopter
     takeOff() {
         if (!this.isFlying && !this.isAscending) {
@@ -245,19 +321,40 @@ export class MyHeli extends CGFobject {
         }
     }
     
+    /**
+     * Initiate landing sequence or water collection based on position
+     */
     land() {
         if (this.isFlying) {
-            if (this.distanceToLake() < 10 && !this.hasBucket) {
-                // If over lake and bucket is empty, descend to fill bucket
-                console.log("Descending to lake");
+            // Check if helicopter is over the lake
+            if (this.distanceToLake() < 15) {
+                // If over lake, descend to fill bucket
+                console.log("Descending to lake to fill bucket");
                 this.isWaterFilling = true;
-                this.moveUp(-0.3 * this.speedFactor);
+                this.isLanding = false;
+                this.isFlying = false;
+                this.isAscending = false;
+                
+                // Store current altitude to return to after filling
+                this.previousAltitude = this.altitude;
+                
+                // Descend to water level
+                this.targetAltitude = 2; // Low altitude just above water
+                this.isDescendingToWater = true;
             } else {
-                // Otherwise, initiate landing sequence
-                console.log("Initiating landing sequence");
+                // Otherwise, initiate landing sequence to heliport
+                console.log("Initiating landing sequence to heliport");
                 this.isLanding = true;
                 this.isFlying = false;
                 this.isAscending = false;
+                this.isWaterFilling = false;
+                this.isDescendingToWater = false;
+                
+                // Reset bucket status when landing at heliport
+                if (this.bucketFilled) {
+                    console.log("Emptying water bucket at heliport");
+                    this.bucketFilled = false;
+                }
             }
         }
     }
@@ -269,8 +366,8 @@ export class MyHeli extends CGFobject {
     moveForward(amount) {
         if (this.isFlying) {
             // Move in the direction the helicopter is facing
-            this.position[0] += Math.sin(this.orientation) * amount * this.speedFactor;
-            this.position[2] += Math.cos(this.orientation) * amount * this.speedFactor;
+            this.position[0] += Math.sin(this.orientation + 1.5708) * amount * this.speedFactor;
+            this.position[2] += Math.cos(this.orientation + 1.5708) * amount * this.speedFactor;
             
             // Set flag for tilt animation
             if (amount > 0) {
@@ -292,9 +389,20 @@ export class MyHeli extends CGFobject {
         }
     }
     
+    /**
+     * Rotate the helicopter around its vertical axis
+     * @param {number} angle - Angle to rotate in radians (positive for right, negative for left)
+     */
     rotate(angle) {
         if (this.isFlying) {
             this.orientation += angle * this.speedFactor;
+            
+            // Set flags for roll animation
+            if (angle > 0) {
+                this.isRotatingRight = true;
+            } else if (angle < 0) {
+                this.isRotatingLeft = true;
+            }
         }
     }
     
@@ -331,6 +439,9 @@ export class MyHeli extends CGFobject {
         
         // Apply tilt (pitch) for forward/backward movement
         this.scene.rotate(this.tiltAngle, 0, 0, 1);
+        
+        // Apply roll for left/right rotation
+        this.scene.rotate(this.rollAngle, 1, 0, 0);
         
         // Draw main body (elongated sphere)
         this.scene.pushMatrix();
@@ -521,7 +632,19 @@ export class MyHeli extends CGFobject {
     }
     
     drawWaterBucket() {
-        this.bucketMaterial.apply();
+        // Apply different material if bucket is filled with water
+        if (this.bucketFilled) {
+            // Water-filled bucket material (darker blue)
+            const filledBucketMaterial = new CGFappearance(this.scene);
+            filledBucketMaterial.setAmbient(0.0, 0.05, 0.15, 1.0);
+            filledBucketMaterial.setDiffuse(0.0, 0.2, 0.5, 1.0);
+            filledBucketMaterial.setSpecular(0.1, 0.3, 0.5, 1.0);
+            filledBucketMaterial.setShininess(80.0);
+            filledBucketMaterial.apply();
+        } else {
+            // Empty bucket
+            this.bucketMaterial.apply();
+        }
         
         // Bucket body
         this.scene.pushMatrix();
@@ -544,89 +667,5 @@ export class MyHeli extends CGFobject {
         this.scene.scale(0.1, 1.5, 0.1);
         this.cylinder.display();
         this.scene.popMatrix();
-    }
-
-    /**
-     * Move the helicopter in the direction the camera is facing
-     * @param {number} amount - Amount to move (positive for forward, negative for backward)
-     */
-    moveRelativeToCamera(amount) {
-        if (this.isFlying) {
-            // Get camera direction vector (normalized)
-            const camera = this.scene.camera;
-            const cameraDirection = [
-                camera.target[0] - camera.position[0],
-                0, // Ignore vertical component to keep helicopter at same altitude
-                camera.target[2] - camera.position[2]
-            ];
-            
-            // Normalize the direction vector
-            const length = Math.sqrt(cameraDirection[0] * cameraDirection[0] + cameraDirection[2] * cameraDirection[2]);
-            cameraDirection[0] /= length;
-            cameraDirection[2] /= length;
-            
-            // Move helicopter in camera direction
-            this.position[0] += cameraDirection[0] * amount * this.speedFactor;
-            this.position[2] += cameraDirection[2] * amount * this.speedFactor;
-            
-            // Set flag for tilt animation based on helicopter's orientation relative to movement
-            // Calculate dot product between helicopter's forward vector and movement direction
-            const heliForward = [Math.sin(this.orientation), 0, Math.cos(this.orientation)];
-            const dotProduct = heliForward[0] * cameraDirection[0] + heliForward[2] * cameraDirection[2];
-            
-            if (amount > 0) {
-                // Moving forward - tilt forward if moving in roughly the same direction as facing
-                if (dotProduct > 0) {
-                    this.isMovingForward = true;
-                } else {
-                    this.isMovingBackward = true;
-                }
-            } else if (amount < 0) {
-                // Moving backward - tilt backward if moving in roughly the opposite direction as facing
-                if (dotProduct > 0) {
-                    this.isMovingBackward = true;
-                } else {
-                    this.isMovingForward = true;
-                }
-            }
-        }
-    }
-
-    /**
-     * Strafe the helicopter perpendicular to the camera's facing direction
-     * @param {number} amount - Amount to strafe (positive for right, negative for left)
-     */
-    strafeRelativeToCamera(amount) {
-        if (this.isFlying) {
-            // Get camera direction vector
-            const camera = this.scene.camera;
-            const cameraDirection = [
-                camera.target[0] - camera.position[0],
-                0,
-                camera.target[2] - camera.position[2]
-            ];
-            
-            // Normalize the direction vector
-            const length = Math.sqrt(cameraDirection[0] * cameraDirection[0] + cameraDirection[2] * cameraDirection[2]);
-            cameraDirection[0] /= length;
-            cameraDirection[2] /= length;
-            
-            // Calculate perpendicular vector (right vector)
-            const rightVector = [
-                cameraDirection[2],
-                0,
-                -cameraDirection[0]
-            ];
-            
-            // Move helicopter perpendicular to camera direction
-            this.position[0] += rightVector[0] * amount * this.speedFactor;
-            this.position[2] += rightVector[2] * amount * this.speedFactor;
-            
-            // Update helicopter orientation to match movement direction
-            if (Math.abs(amount) > 0.1) {
-                // Only update orientation for significant strafing
-                this.orientation = Math.atan2(rightVector[0], rightVector[2]);
-            }
-        }
     }
 } 

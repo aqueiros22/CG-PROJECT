@@ -29,6 +29,13 @@ export class MyInterface extends CGFinterface {
         const heliFolder = this.gui.addFolder('Helicopter');
         heliFolder.add(this.scene.helicopter, 'rotationSpeed', 1, 20).name('Rotor Speed');
         heliFolder.add(this.scene.helicopter, 'speedFactor', 0.1, 3).name('Speed Factor');
+
+        // Add bucket status indicator (read-only)
+        this.bucketStatus = heliFolder.add(this.scene.helicopter, 'bucketFilled')
+            .name('Bucket Filled')
+            .listen() // This makes the control update automatically when the value changes
+            .onChange(() => false); // Make it read-only by ignoring changes
+
         heliFolder.add(this, 'focusOnHelicopter').name('Focus Camera on Helicopter');
         heliFolder.open();
         
