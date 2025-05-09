@@ -15,10 +15,18 @@ import { MyCylinder } from './MyCylinder.js';
  * MyHeli - A helicopter model with animated parts
  * @constructor
  * @param {CGFscene} scene - Reference to MyScene object
+ * @param {CGFtexture} bucketTexture - Texture for the water bucket
+ * @param {CGFtexture} ropeTexture - Texture for the rope
+ * @param {CGFtexture} waterTexture - Texture for water in the bucket
  */
 export class MyHeli extends CGFobject {
-    constructor(scene) {
+    constructor(scene, bucketTexture = null, ropeTexture = null, waterTexture = null) {
         super(scene);
+        
+        // Store the textures
+        this.bucketTexture = bucketTexture;
+        this.ropeTexture = ropeTexture;
+        this.waterTexture = waterTexture;
         
         // Helicopter dimensions
         this.bodyLength = 7;
@@ -94,11 +102,11 @@ export class MyHeli extends CGFobject {
         this.bodyMaterial.setSpecular(0.5, 0.5, 0.5, 1.0);
         this.bodyMaterial.setShininess(50.0);
         
-        // Glass material (blue tinted)
+        // Glass material (light black)
         this.glassMaterial = new CGFappearance(this.scene);
-        this.glassMaterial.setAmbient(0.1, 0.1, 0.3, 0.7);
-        this.glassMaterial.setDiffuse(0.2, 0.2, 0.8, 0.7);
-        this.glassMaterial.setSpecular(0.9, 0.9, 1.0, 1.0);
+        this.glassMaterial.setAmbient(0.1, 0.1, 0.1, 0.7); // Light black ambient
+        this.glassMaterial.setDiffuse(0.2, 0.2, 0.2, 0.7); // Light black diffuse
+        this.glassMaterial.setSpecular(0.9, 0.9, 0.9, 1.0); // High specular for shine
         this.glassMaterial.setShininess(100.0);
         
         // Rotor material (dark gray)
@@ -115,12 +123,31 @@ export class MyHeli extends CGFobject {
         this.gearMaterial.setSpecular(0.3, 0.3, 0.3, 1.0);
         this.gearMaterial.setShininess(5.0);
         
-        // Bucket material (blue)
+        // Bucket material (metallic gray)
         this.bucketMaterial = new CGFappearance(this.scene);
-        this.bucketMaterial.setAmbient(0.0, 0.1, 0.2, 1.0);
-        this.bucketMaterial.setDiffuse(0.0, 0.3, 0.6, 1.0);
-        this.bucketMaterial.setSpecular(0.1, 0.1, 0.1, 1.0);
-        this.bucketMaterial.setShininess(5.0);
+        this.bucketMaterial.setAmbient(0.2, 0.2, 0.2, 1.0);
+        this.bucketMaterial.setDiffuse(0.6, 0.6, 0.6, 1.0);
+        this.bucketMaterial.setSpecular(0.8, 0.8, 0.8, 1.0);
+        this.bucketMaterial.setShininess(50.0);
+        
+        // Apply bucket texture if provided
+        if (this.bucketTexture) {
+            this.bucketMaterial.setTexture(this.bucketTexture);
+            this.bucketMaterial.setTextureWrap('REPEAT', 'REPEAT');
+        }
+        
+        // Rope material (tan/brown)
+        this.ropeMaterial = new CGFappearance(this.scene);
+        this.ropeMaterial.setAmbient(0.2, 0.15, 0.1, 1.0);
+        this.ropeMaterial.setDiffuse(0.6, 0.45, 0.3, 1.0);
+        this.ropeMaterial.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.ropeMaterial.setShininess(5.0);
+        
+        // Apply rope texture if provided
+        if (this.ropeTexture) {
+            this.ropeMaterial.setTexture(this.ropeTexture);
+            this.ropeMaterial.setTextureWrap('REPEAT', 'REPEAT');
+        }
         
         // Load textures
         this.bodyTexture = new CGFtexture(this.scene, 'textures/helicopter_body.jpg');
@@ -618,26 +645,59 @@ export class MyHeli extends CGFobject {
     drawWaterBucket() {
         // Apply different material if bucket is filled with water
         if (this.bucketFilled) {
-            // Water-filled bucket material (darker blue)
+            // Water-filled bucket material (darker blue with water effect)
             const filledBucketMaterial = new CGFappearance(this.scene);
-            filledBucketMaterial.setAmbient(0.0, 0.05, 0.15, 1.0);
-            filledBucketMaterial.setDiffuse(0.0, 0.2, 0.5, 1.0);
-            filledBucketMaterial.setSpecular(0.1, 0.3, 0.5, 1.0);
-            filledBucketMaterial.setShininess(80.0);
+            
+            // Keep the bucket texture even when filled
+            if (this.bucketTexture) {
+                filledBucketMaterial.setTexture(this.bucketTexture);
+                filledBucketMaterial.setTextureWrap('REPEAT', 'REPEAT');
+            }
+            
             filledBucketMaterial.apply();
+            
+            // Bucket body
+            this.scene.pushMatrix();
+            this.scene.translate(0, -this.bodyHeight/2 - 2.5, 0);
+            this.scene.scale(0.8, 1.2, 0.8);
+            this.cylinder.display();
+            this.scene.popMatrix();
+            
+            // Add water surface at the top of the bucket if we have a water texture
+            if (this.waterTexture) {
+                // Create water surface material
+                const waterMaterial = new CGFappearance(this.scene);
+                waterMaterial.setAmbient(0.1, 0.2, 0.3, 1.0);
+                waterMaterial.setDiffuse(0.2, 0.4, 0.6, 1.0);
+                waterMaterial.setSpecular(0.5, 0.5, 0.5, 1.0);
+                waterMaterial.setShininess(100.0);
+                waterMaterial.setTexture(this.waterTexture);
+                waterMaterial.setTextureWrap('REPEAT', 'REPEAT');
+                
+                waterMaterial.apply();
+                
+                // Draw water surface as a disk at the top of the bucket
+                this.scene.pushMatrix();
+                this.scene.translate(0, -this.bodyHeight/2 - 1.3, 0); // Position at the top of the bucket
+                this.scene.scale(0.8, 0.05, 0.8); // Slightly smaller than the bucket diameter
+                this.cylinder.display();
+                
+                this.scene.popMatrix();
+            }
         } else {
             // Empty bucket
             this.bucketMaterial.apply();
+            
+            // Bucket body
+            this.scene.pushMatrix();
+            this.scene.translate(0, -this.bodyHeight/2 - 2.5, 0);
+            this.scene.scale(0.8, 1.2, 0.8);
+            this.cylinder.display();
+            this.scene.popMatrix();
         }
         
-        // Bucket body
-        this.scene.pushMatrix();
-        this.scene.translate(0, -this.bodyHeight/2 - 3, 0);
-        this.scene.scale(0.8, 1.2, 0.8);
-        this.cylinder.display();
-        this.scene.popMatrix();
-        
-        // Rope
+        // Rope - use rope material
+        this.ropeMaterial.apply();
         this.scene.pushMatrix();
         this.scene.translate(0, -this.bodyHeight/2 - 1.5, 0);
         this.scene.scale(0.1, 1.5, 0.1);

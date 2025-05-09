@@ -103,8 +103,15 @@ export class MyScene extends CGFscene {
     this.left_forest = new MyForest(this, 4, 5, 30, 40, this.leafTextures, this.trunkTexture);
     this.back_forest = new MyForest(this, 8, 10, 150, 30, this.leafTextures, this.trunkTexture);
 
+    // Load helicopter bucket and rope textures
+    this.bucketTexture = new CGFtexture(this, 'textures/bucket.jpg');
+    this.ropeTexture = new CGFtexture(this, 'textures/rope.jpg');
+
+    // Load water texture for the bucket
+    this.waterTexture = new CGFtexture(this, 'textures/water.jpg');
+
     // Create the helicopter
-    this.helicopter = new MyHeli(this);
+    this.helicopter = new MyHeli(this, this.bucketTexture, this.ropeTexture, this.waterTexture);
     // Position it on the heliport of the building (adjust these values to match your building's heliport position)
     this.helicopter.position = [0, 16, 20]; // Increased Y value to place it on the heliport
     this.helicopter.altitude = 0.5; // Slight altitude to avoid clipping with the heliport
