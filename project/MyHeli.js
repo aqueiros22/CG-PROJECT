@@ -668,4 +668,47 @@ export class MyHeli extends CGFobject {
         this.cylinder.display();
         this.scene.popMatrix();
     }
+    
+    /**
+     * Drop water from the bucket onto a fire
+     */
+    dropWater() {
+        if (this.isFlying && this.bucketFilled) {
+            console.log("Dropping water from bucket");
+            
+            // Check if helicopter is over a fire
+            const fireUnderHelicopter = this.scene.isFireUnderHelicopter(this.position);
+            
+            if (fireUnderHelicopter) {
+                console.log("Water dropped on fire!");
+                
+                // Empty the bucket
+                this.bucketFilled = false;
+                
+                // Extinguish the fire
+                this.scene.extinguishFire();
+                
+                return true;
+            } else {
+                console.log("No fire under helicopter");
+                
+                // Empty the bucket anyway
+                this.bucketFilled = false;
+                
+                return false;
+            }
+        } else {
+            if (!this.isFlying) {
+                console.log("Cannot drop water while not flying");
+            }
+            if (!this.bucketFilled) {
+                console.log("Bucket is not filled with water");
+            }
+            if (!this.isBucketDeployed) {
+                console.log("Bucket is not deployed");
+            }
+            
+            return false;
+        }
+    }
 } 

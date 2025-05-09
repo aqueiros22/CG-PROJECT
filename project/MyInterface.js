@@ -39,6 +39,17 @@ export class MyInterface extends CGFinterface {
         heliFolder.add(this, 'focusOnHelicopter').name('Focus Camera on Helicopter');
         heliFolder.open();
         
+        // Add fire controls
+        const fireFolder = this.gui.addFolder('Fire');
+        fireFolder.add(this.scene.fire, 'intensity', 1, 10).name('Fire Intensity').onChange(() => {
+            this.scene.fire.generateFlames();
+        });
+        fireFolder.add(this.scene.fire, 'isActive').name('Fire Active').listen();
+        fireFolder.add({resetFire: () => {
+            this.scene.fire.isActive = true;
+            this.scene.fire.generateFlames();
+        }}, 'resetFire').name('Reset Fire');
+
         this.initKeys();
 
         return true;

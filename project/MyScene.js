@@ -8,6 +8,7 @@ import { MyTree } from "./MyTree.js";
 import { MyHeli } from "./MyHeli.js";
 import { MyLake } from "./MyLake.js";
 import { MyRocks } from "./MyRocks.js";
+import { MyFire } from "./MyFire.js";
 
 /**
  * MyScene
@@ -110,6 +111,9 @@ export class MyScene extends CGFscene {
 
     // Create rocks around the lake
     this.rocks = new MyRocks(this, 80, this.lake.position, this.lake.width, this.lake.length);
+
+    // Create forest fire
+    this.fire = new MyFire(this, [60, 0, 20], 10, 7);
   }
   initLights() {
     // Main light
@@ -233,8 +237,8 @@ export class MyScene extends CGFscene {
     }
 
     if (this.gui.isKeyPressed("KeyO")) {
-      // Move down
-      this.helicopter.moveUp(-0.3);
+      // Drop water on fire
+      this.helicopter.dropWater();
       keysPressed = true;
       text += " O ";
     }
@@ -272,6 +276,9 @@ export class MyScene extends CGFscene {
 
     // Update lake animation
     this.lake.update(t);
+
+    // Update fire animation
+    this.fire.update(t);
   }
 
   setDefaultAppearance() {
@@ -319,7 +326,7 @@ export class MyScene extends CGFscene {
     
     // Display the forest
     this.pushMatrix();
-    this.translate(0, 0, -20); // Position the forest behind the camera
+    this.translate(60, 0, 20); // Position the forest behind the camera
     this.forest.display();
     this.popMatrix();
 
@@ -337,6 +344,11 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.helicopter.display();
     this.popMatrix();
+
+    // Display fire
+    this.pushMatrix();
+    this.fire.display();
+    this.popMatrix();
   }
 
   regenerateForest() {
@@ -348,5 +360,32 @@ export class MyScene extends CGFscene {
       this.leafTextures, // Pass the array here
       this.trunkTexture
     );
+  }
+
+  /**
+   * Check if there's a fire under the helicopter
+   * @param {Array} position - Helicopter position [x, y, z]
+   * @returns {boolean} True if there's a fire under the helicopter
+   */
+  isFireUnderHelicopter(position) {
+    // Adjust the helicopter position to account for the fire's position in the scene
+    const adjustedPosition = [
+        position[0], 
+        position[1], 
+        position[2]
+    ];
+    
+    console.log("Checking if helicopter is over fire");
+    console.log("Helicopter position:", position);
+    console.log("Fire position:", this.fire.position);
+    
+    return this.fire.isPointOverFire(adjustedPosition);
+  }
+
+  /**
+   * Extinguish the fire
+   */
+  extinguishFire() {
+    this.fire.extinguish();
   }
 }
