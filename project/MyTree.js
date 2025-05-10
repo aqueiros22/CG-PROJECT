@@ -1,6 +1,7 @@
-import { CGFobject, CGFappearance } from '../lib/CGF.js';
+import { CGFobject, CGFappearance, CGFtexture } from '../lib/CGF.js';
 import { MyCylinder } from './MyCylinder.js';
 import { MyPyramid } from './MyPyramid.js';
+import { MyQuad } from './MyQuad.js';  // Import MyQuad for the shadow
 
 /**
  * MyTree - A parametric tree model with a trunk and crown
@@ -34,6 +35,9 @@ export class MyTree extends CGFobject {
         
         // Number of pyramid layers - more layers for taller trees
         this.numLayers = Math.max(3, Math.min(6, Math.floor(this.treeHeight / 1.2)));
+        
+        // Create shadow texture
+        this.shadowTexture = new CGFtexture(this.scene, 'textures/shadow.png');
         
         // Create primitive objects
         this.initMaterials();
@@ -77,6 +81,15 @@ export class MyTree extends CGFobject {
             this.crownMaterial.setTexture(this.leafTexture);
             this.crownMaterial.setTextureWrap('CLAMP_TO_EDGE', 'CLAMP_TO_EDGE');
         }
+        
+        // Shadow material
+        this.shadowMaterial = new CGFappearance(this.scene);
+        this.shadowMaterial.setAmbient(0.1, 0.1, 0.1, 0.2);  // Black with moderate alpha
+        this.shadowMaterial.setDiffuse(0.0, 0.0, 0.0, 0.2);  // Black with moderate alpha
+        this.shadowMaterial.setSpecular(0.0, 0.0, 0.0, 0.0); // No specular
+        this.shadowMaterial.setShininess(0.0);               // No shininess
+        this.shadowMaterial.setTexture(this.shadowTexture);
+        this.shadowMaterial.setTextureWrap('CLAMP_TO_EDGE', 'CLAMP_TO_EDGE');
     }
     
     /**
@@ -86,14 +99,41 @@ export class MyTree extends CGFobject {
         // Create trunk (cylinder with top radius smaller than bottom)
         this.trunk = new MyCylinder(this.scene, 8, 1, true);
         
-        // Create crown (multiple pyramids with 6 sides)
-        this.pyramid = new MyPyramid(this.scene, 6, 1);
+        // Create all possible pyramid shapes (8-12 sides)
+        this.allPyramids = [];
+        for (let sides = 8; sides <= 12; sides++) {
+            this.allPyramids.push(new MyPyramid(this.scene, sides, 1));
+        }
+        
+        // Randomly select which pyramid shapes this specific tree will use
+        // Each tree can use 1-3 different pyramid shapes
+        const numPyramidTypes = 1 + Math.floor(Math.random() * 3); // 1 to 3 types
+        this.pyramids = [];
+        
+        // Select random pyramid types for this tree
+        for (let i = 0; i < numPyramidTypes; i++) {
+            const randomIndex = Math.floor(Math.random() * this.allPyramids.length);
+            this.pyramids.push(this.allPyramids[randomIndex]);
+        }
+        
+        // Pre-select which pyramid to use for each layer
+        this.layerPyramids = [];
+        for (let i = 0; i < this.numLayers; i++) {
+            const randomPyramidIndex = Math.floor(Math.random() * this.pyramids.length);
+            this.layerPyramids.push(randomPyramidIndex);
+        }
+        
+        // Create shadow (quad for the ground shadow)
+        this.shadow = new MyQuad(this.scene);
     }
     
     /**
      * Display the tree
      */
     display() {
+        // First, display the shadow on the ground
+        this.displayShadow();
+        
         this.scene.pushMatrix();
         
         // Apply inclination
@@ -119,11 +159,14 @@ export class MyTree extends CGFobject {
         for (let i = 0; i < this.numLayers; i++) {
             const scale = (this.numLayers - i) / this.numLayers; // Smaller pyramids at the top
             
+            // Use the pre-selected pyramid for this layer
+            const pyramid = this.pyramids[this.layerPyramids[i]];
+            
             this.scene.pushMatrix();
             this.scene.translate(0, y, 0);
             // Make pyramids wider and shorter
             this.scene.scale(currentRadius * scale, pyramidHeight, currentRadius * scale);
-            this.pyramid.display();
+            pyramid.display();
             this.scene.popMatrix();
             
             // Move up by 50% of the pyramid height for the next pyramid (50% overlap)
@@ -163,5 +206,37 @@ export class MyTree extends CGFobject {
         this.trunk.display();
         
         this.scene.popMatrix();
+    }
+    
+    /**
+     * Display the tree shadow on the ground
+     */
+    displayShadow() {
+        // Enable blending for transparency
+        this.scene.gl.enable(this.scene.gl.BLEND);
+        this.scene.gl.blendFunc(this.scene.gl.SRC_ALPHA, this.scene.gl.ONE_MINUS_SRC_ALPHA);
+        
+        this.scene.pushMatrix();
+        
+        // Position shadow on the ground (y = 0.01 to avoid z-fighting)
+        this.scene.translate(0.5, 0.01, -0.5);
+        
+        // Rotate to lie flat on the ground
+        this.scene.rotate(-Math.PI/2, 1, 0, 0);
+        
+        // Scale shadow based on tree size
+        const shadowSize = this.trunkRadius * 8;
+        this.scene.scale(shadowSize, shadowSize, 1);
+        
+        // Apply shadow material
+        this.shadowMaterial.apply();
+        
+        // Display the shadow quad
+        this.shadow.display();
+        
+        this.scene.popMatrix();
+        
+        // Disable blending
+        this.scene.gl.disable(this.scene.gl.BLEND);
     }
 } 

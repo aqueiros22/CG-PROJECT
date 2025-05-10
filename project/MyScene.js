@@ -101,7 +101,7 @@ export class MyScene extends CGFscene {
     // Create a forest
     this.right_forest = new MyForest(this, 4, 5, 30, 40, this.leafTextures, this.trunkTexture);
     this.left_forest = new MyForest(this, 4, 5, 30, 40, this.leafTextures, this.trunkTexture);
-    this.back_forest = new MyForest(this, 8, 10, 150, 30, this.leafTextures, this.trunkTexture);
+    this.back_forest = new MyForest(this, 8, 20, 150, 60, this.leafTextures, this.trunkTexture);
 
     // Load helicopter bucket and rope textures
     this.bucketTexture = new CGFtexture(this, 'textures/bucket.jpg');
@@ -348,7 +348,7 @@ export class MyScene extends CGFscene {
 
     // Display the back forest
     this.pushMatrix();
-    this.translate(0, 0, -10); // Position the forest behind the camera
+    this.translate(0, 0, -23); // Position the forest behind the camera
     this.back_forest.display();
     this.popMatrix();
 

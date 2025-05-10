@@ -47,10 +47,10 @@ export class MyForest extends CGFobject {
                 const offsetZ = (Math.random() - 0.5) * 0.6 * cellDepth;
 
                 // Random tree parameters
-                const trunkRadius = 0.35 + Math.random() * 0.15; // 0.15 to 0.3
+                const trunkRadius = 0.50 + Math.random() * 0.15; // 0.15 to 0.3
                 
                 // Increased tree height range - make trees taller
-                const treeHeight = 7.5 + Math.random() * 4.5; // 5.5 to 10 (previously 3.5 to 7)
+                const treeHeight = 6 + Math.random() * 10; // 5.5 to 10 (previously 3.5 to 7)
                 
                 // Random leaf color (shades of green, yellow, and a touch of brown)
                 const leafR = 0.1 + Math.random() * 0.3;   // Greenish-brown to green
@@ -65,7 +65,7 @@ export class MyForest extends CGFobject {
                 const trunkColor = [trunkR, trunkG, trunkB];
 
                 // Random inclination (0 to 10 degrees)
-                const inclination = Math.random() * 10;
+                const inclination = Math.random() * 6;
 
                 // Random inclination axis (x or z)
                 const inclinationAxis = Math.random() < 0.5 ? 'x' : 'z';
