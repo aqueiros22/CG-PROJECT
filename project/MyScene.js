@@ -9,6 +9,7 @@ import { MyHeli } from "./MyHeli.js";
 import { MyLake } from "./MyLake.js";
 import { MyRocks } from "./MyRocks.js";
 import { MyFire } from "./MyFire.js";
+import { MyMountainRange } from './MyMountainRange.js';
 
 /**
  * MyScene
@@ -124,6 +125,14 @@ export class MyScene extends CGFscene {
 
     // Create forest fire
     this.fire = new MyFire(this, [60, 0, 20], 10, 7);
+
+    // Load rock texture for mountains
+    this.rockTexture = new CGFtexture(this, 'textures/granite.jpg');
+
+    // Create mountain range
+    this.right_mountain = new MyMountainRange(this, 15, 100, 300, this.rockTexture);
+    this.left_mountain = new MyMountainRange(this, 15, 100, 300, this.rockTexture);
+    this.back_mountain = new MyMountainRange(this, 15, 300, 100, this.rockTexture);
   }
   initLights() {
     // Main light
@@ -370,6 +379,23 @@ export class MyScene extends CGFscene {
     // Display fire
     this.pushMatrix();
     this.fire.display();
+    this.popMatrix();
+
+    // Display mountain range
+
+    this.pushMatrix();
+    this.translate(-150, 0, 350);
+    this.right_mountain.display();
+    this.popMatrix();
+
+    this.pushMatrix();
+    this.translate(150, 0, 350);
+    this.left_mountain.display();
+    this.popMatrix();
+
+    this.pushMatrix();
+    this.translate(0, 0, 30);
+    this.back_mountain.display();
     this.popMatrix();
   }
 
