@@ -1,4 +1,4 @@
-import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture } from "../lib/CGF.js";
+import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFlight } from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./MySphere.js";
 import { MyPanorama } from "./MyPanorama.js";
@@ -21,6 +21,7 @@ export class MyScene extends CGFscene {
     this.earthRotationSpeed = 0.1; // Degrees per update
     this.earthRotation = 0;
     this.lastUpdateTime = 0;
+    this.showAxis = true;
   }
   init(application) {
     super.init(application);
@@ -29,7 +30,7 @@ export class MyScene extends CGFscene {
     this.initLights();
 
     //Background color
-    this.gl.clearColor(0, 0, 0, 1.0);
+
 
     this.gl.clearDepth(100.0);
     this.gl.enable(this.gl.DEPTH_TEST);
@@ -47,6 +48,10 @@ export class MyScene extends CGFscene {
     
     // Create the Earth sphere
     this.earthSphere = new MySphere(this, 32, 16);
+
+    this.lightMarker = new MySphere(this, 10, 10); 
+
+
     
     // Create textures
     this.windowTexture = new CGFtexture(this, 'textures/window.jpg');
@@ -135,29 +140,36 @@ export class MyScene extends CGFscene {
     this.back_mountain = new MyMountainRange(this, 15, 300, 100, this.rockTexture);
   }
   initLights() {
+    this.setGlobalAmbientLight(0.15, 0.15, 0.15, 1.0);
     // Main light
-    this.lights[0].setPosition(0, 20, 0, 1);
-    this.lights[0].setDiffuse(1.0, 1.0, 1.0, 1.0);
-    this.lights[0].setSpecular(1.0, 1.0, 1.0, 1.0);
-    this.lights[0].setAmbient(0.5, 0.5, 0.5, 1.0);
+    this.lights[0].setPosition(-20, 60, 170, 1);
+    this.lights[0].setDiffuse(1.0, 0.95, 0.8, 1.0);
+    this.lights[0].setSpecular(0.8, 0.8, 0.8, 1.0);
     this.lights[0].enable();
-    
-    // Additional light to illuminate the front of the building
-    this.lights[1].setPosition(0, 10, 50, 1);
+    this.lights[0].setVisible(true);
+    this.lights[0].update();
+   
+    // Secondary light
+    this.lights[1].setPosition(20, 20, -60, 1);
     this.lights[1].setDiffuse(0.8, 0.8, 0.8, 1.0);
     this.lights[1].setSpecular(0.5, 0.5, 0.5, 1.0);
     this.lights[1].enable();
-    
-    // New light that illuminates from below
-    this.lights[2].setPosition(0, -10, 0, 1);
-    this.lights[2].setDiffuse(0.3, 0.3, 0.3, 1.0);
-    this.lights[2].setSpecular(0.1, 0.1, 0.1, 1.0);
-    this.lights[2].enable();
-    
-    this.lights[0].update();
+    this.lights[1].setVisible(true);
     this.lights[1].update();
+
+    //Fire light 
+    this.lights[2].setPosition(55, 5, 20, 1);
+    this.lights[2].setDiffuse(1.0, 0.6, 0.2, 1.0);
+    this.lights[2].setSpecular(1.0, 0.5, 0.2, 1.0);
+    this.lights[2].enable();
+    this.lights[2].setVisible(true);
     this.lights[2].update();
+    
+
+    
+
   }
+
   initCameras() {
     this.camera = new CGFcamera(
       1.5,  // Field of view
@@ -317,8 +329,15 @@ export class MyScene extends CGFscene {
     // Apply transformations corresponding to the camera position relative to the origin
     this.applyViewMatrix();
 
+    this.lights[0].update();
+    this.lights[1].update();
+    this.lights[2].update();
+
     // Draw axis
-    this.axis.display();
+    if (this.displayAxis) {
+      this.axis.display();
+    }
+
     
     // Enable textures
     this.enableTextures(true);
@@ -327,14 +346,13 @@ export class MyScene extends CGFscene {
     this.panorama.display();
     
     // Exibir o plano no método display
-    this.pushMatrix();
-    // Position the ground plane exactly at y=0 (horizon level)
-    this.translate(0, 0, 0);
-    this.rotate(-Math.PI / 2, 1, 0, 0); // Rotate to lie on the XZ plane
-    this.scale(2000, 2000, 1); // Make it extremely large to ensure it covers the entire panorama
-    this.groundAppearance.apply();
-    this.groundPlane.display();
-    this.popMatrix();
+      this.pushMatrix();
+      this.translate(0, 0, 0);
+      this.rotate(-Math.PI / 2, 1, 0, 0);
+      this.scale(2000, 2000, 1); 
+      this.groundAppearance.apply();
+      this.groundPlane.display();
+      this.popMatrix();
         
     // Display the building
     this.pushMatrix();
@@ -381,23 +399,25 @@ export class MyScene extends CGFscene {
     this.fire.display();
     this.popMatrix();
 
-    // Display mountain range
+    // Show light positions
+    const lightPositions = [
+      [20, 20, -60],   // Light 0
+      [-20, 60, 170],   // Light 1
+      [55, 5, 20]   // Light 2
+      // Add more if you use more lights
+    ];
 
-    this.pushMatrix();
-    this.translate(-150, 0, 350);
-    this.right_mountain.display();
-    this.popMatrix();
+    for (let i = 0; i < lightPositions.length; i++) {
+      let pos = lightPositions[i];
 
-    this.pushMatrix();
-    this.translate(150, 0, 350);
-    this.left_mountain.display();
-    this.popMatrix();
-
-    this.pushMatrix();
-    this.translate(0, 0, 30);
-    this.back_mountain.display();
-    this.popMatrix();
+      this.pushMatrix();
+      this.translate(pos[0], pos[1], pos[2]);
+      this.scale(0.5, 0.5, 0.5); // Small sphere
+      this.lightMarker.display();
+      this.popMatrix();
+    }
   }
+
 
   regenerateForest() {
     // Recreate the forest with the same parameters, passing the array of leaf textures

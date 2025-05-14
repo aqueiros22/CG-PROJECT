@@ -16,6 +16,9 @@ export class MyInterface extends CGFinterface {
         // init GUI. For more information on the methods, check:
         // https://github.com/dataarts/dat.gui/blob/master/API.md
         this.gui = new dat.GUI();
+        
+    
+
 
         // Add camera controls
         const cameraFolder = this.gui.addFolder('Camera');
