@@ -57,7 +57,7 @@ export class MyScene extends CGFscene {
     
     // Create textures
     this.windowTexture = new CGFtexture(this, 'textures/window.jpg');
-    this.buildingTexture = new CGFtexture(this, 'textures/building.jpg');
+    this.buildingTexture = new CGFtexture(this, 'textures/building.jpeg');
     this.doorTexture = new CGFtexture(this, 'textures/door.jpg');
     this.earthTexture = new CGFtexture(this, 'textures/earth.jpg');
     
@@ -99,9 +99,11 @@ export class MyScene extends CGFscene {
     this.panorama = new MyPanorama(this, this.panoramaTexture);
     
     // Create a sample tree
-    this.leafTexture1 = new CGFtexture(this, 'textures/leaves3.jpg');
-    this.leafTexture2 = new CGFtexture(this, 'textures/leaves3.jpg'); 
+    this.leafTexture1 = new CGFtexture(this, 'textures/leaves1.jpg');
+    this.leafTexture2 = new CGFtexture(this, 'textures/leaves2.jpg'); 
     this.leafTexture3 = new CGFtexture(this, 'textures/leaves3.jpg'); 
+
+
     this.leafTextures = [this.leafTexture1, this.leafTexture2, this.leafTexture3];
     this.trunkTexture = new CGFtexture(this, 'textures/tree-trunk.jpg');
     this.sampleTree = new MyTree(this, 0.2, 5, [0.133, 0.545, 0.133], 0, 'x', this.leafTextures, this.trunkTexture);
