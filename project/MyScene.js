@@ -360,25 +360,26 @@ export class MyScene extends CGFscene {
     this.scale(4, 4, 4);
     this.building.display();
     this.popMatrix();
-   
+  
     // Display the right forest
     this.pushMatrix();
     this.translate(50, 0, 30); // Position the forest behind the camera
     this.right_forest.display();
     this.popMatrix();
-
+     /*
     // Display the left forest
     this.pushMatrix();
     this.translate(-50, 0, 30); // Position the forest behind the camera
     this.left_forest.display();
     this.popMatrix();
-
+    
+    */
     // Display the back forest
     this.pushMatrix();
     this.translate(0, 0, -23); // Position the forest behind the camera
     this.back_forest.display();
     this.popMatrix();
-    /*
+   
     // Display the lake
     this.pushMatrix();
     this.lake.display();
@@ -388,18 +389,18 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.rocks.display();
     this.popMatrix();
-    */
+   
 
     // Display the helicopter
     this.pushMatrix();
     this.helicopter.display();
     this.popMatrix();
-    /*
+  
     // Display fire
     this.pushMatrix();
     this.fire.display();
     this.popMatrix();
-   
+   /*
     // Show light positions
     const lightPositions = [
       [20, 20, -60],   // Light 0
@@ -407,7 +408,7 @@ export class MyScene extends CGFscene {
       [55, 5, 20]   // Light 2
       // Add more if you use more lights
     ];
-    */
+  
     for (let i = 0; i < lightPositions.length; i++) {
       let pos = lightPositions[i];
 
@@ -417,6 +418,23 @@ export class MyScene extends CGFscene {
       this.lightMarker.display();
       this.popMatrix();
     }
+      
+    // Display the right mountain range
+    this.pushMatrix();
+    this.translate(50, 0, 30); // Position the mountain range behind the camera 
+    this.right_mountain.display();
+    this.popMatrix();
+    // Display the left mountain range
+    this.pushMatrix();
+    this.translate(-50, 0, 30); // Position the mountain range behind the camera
+    this.left_mountain.display();
+    this.popMatrix();
+    // Display the back mountain range
+    this.pushMatrix();
+    this.translate(0, 0, -23); // Position the mountain range behind the camera
+    this.back_mountain.display();
+    this.popMatrix();
+    */
   }
 
 
