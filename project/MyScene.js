@@ -22,6 +22,7 @@ export class MyScene extends CGFscene {
     this.earthRotation = 0;
     this.lastUpdateTime = 0;
     this.showAxis = true;
+    this.lastTime = 0;
   }
   init(application) {
     super.init(application);
@@ -31,7 +32,9 @@ export class MyScene extends CGFscene {
 
     //Background color
 
-
+    this.gl.enable(this.gl.BLEND);
+    this.gl.blendFuncSeparate(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA, this.gl.ONE, this.gl.ONE);
+    
     this.gl.clearDepth(100.0);
     this.gl.enable(this.gl.DEPTH_TEST);
     this.gl.enable(this.gl.CULL_FACE);
@@ -310,6 +313,9 @@ export class MyScene extends CGFscene {
 
     // Update fire animation
     this.fire.update(t);
+    
+    // Store the current time for animations
+    this.lastTime = t;
   }
 
   setDefaultAppearance() {
