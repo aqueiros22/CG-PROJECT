@@ -104,13 +104,13 @@ export class MyHeli extends CGFobject {
         this.bodyMaterial.setAmbient(0.3, 0.1, 0.1, 1.0);
         this.bodyMaterial.setDiffuse(0.8, 0.2, 0.2, 1.0);
         this.bodyMaterial.setSpecular(0.5, 0.5, 0.5, 1.0);
-        this.bodyMaterial.setShininess(50.0);
+        this.bodyMaterial.setShininess(70.0);
         
         // Glass material (light black)
         this.glassMaterial = new CGFappearance(this.scene);
         this.glassMaterial.setAmbient(0.1, 0.1, 0.1, 0.7); // Light black ambient
         this.glassMaterial.setDiffuse(0.2, 0.2, 0.2, 0.7); // Light black diffuse
-        this.glassMaterial.setSpecular(0.9, 0.9, 0.9, 1.0); // High specular for shine
+        this.glassMaterial.setSpecular(1, 1, 1, 1.0); // High specular for shine
         this.glassMaterial.setShininess(100.0);
         
         // Rotor material (dark gray)
