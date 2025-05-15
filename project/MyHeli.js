@@ -10,6 +10,7 @@ B/N: Drop/pickup bucket
 import { CGFobject, CGFappearance, CGFtexture } from '../lib/CGF.js';
 import { MySphere } from './MySphere.js';
 import { MyCylinder } from './MyCylinder.js';
+import { MyWaterDrops } from './MyWaterDrops.js';
 
 /**
  * MyHeli - A helicopter model with animated parts
@@ -79,6 +80,9 @@ export class MyHeli extends CGFobject {
         this.rollRecoverySpeed = 0.02;
         this.isRotatingLeft = false;
         this.isRotatingRight = false;
+        
+        // Create water drops animation
+        this.waterDrops = new MyWaterDrops(scene);
         
         // Create primitives
         this.initPrimitives();
@@ -289,6 +293,11 @@ export class MyHeli extends CGFobject {
             } else if (this.rollAngle < 0) {
                 this.rollAngle = Math.min(0, this.rollAngle + this.rollRecoverySpeed);
             }
+        }
+        
+        // Update water drops animation if active
+        if (this.waterDrops && this.waterDrops.isActive) {
+            this.waterDrops.update(this.scene.lastUpdateTime);
         }
     }
     
@@ -604,6 +613,11 @@ export class MyHeli extends CGFobject {
         }
         
         this.scene.popMatrix();
+        
+        // Display water drops if active - IMPORTANT: display outside the helicopter's matrix
+        if (this.waterDrops && this.waterDrops.isActive) {
+            this.waterDrops.display();
+        }
     }
     
     drawLandingGear() {
@@ -715,21 +729,34 @@ export class MyHeli extends CGFobject {
             // Check if helicopter is over a fire
             const fireUnderHelicopter = this.scene.isFireUnderHelicopter(this.position);
             
+            // Start water drops animation
+            this.waterDrops.start(this.scene.lastUpdateTime, [
+                this.position[0], 
+                this.position[1] + this.altitude - this.bodyHeight/2 - 2.5, 
+                this.position[2]
+            ]);
+            
             if (fireUnderHelicopter) {
                 console.log("Water dropped on fire!");
                 
-                // Empty the bucket
-                this.bucketFilled = false;
-                
-                // Extinguish the fire
-                this.scene.extinguishFire();
+                // Empty the bucket after a delay to allow animation to play
+                setTimeout(() => {
+                    // Empty the bucket
+                    this.bucketFilled = false;
+                    
+                    // Extinguish the fire
+                    this.scene.extinguishFire();
+                }, 1750); // 1,75 second delay
                 
                 return true;
             } else {
                 console.log("No fire under helicopter");
                 
-                // Empty the bucket anyway
-                this.bucketFilled = false;
+                // Empty the bucket after a delay to allow animation to play
+                setTimeout(() => {
+                    // Empty the bucket anyway
+                    this.bucketFilled = false;
+                }, 1000); // 1 second delay
                 
                 return false;
             }
