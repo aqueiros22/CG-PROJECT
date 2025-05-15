@@ -57,7 +57,7 @@ export class MyScene extends CGFscene {
     
     // Create textures
     this.windowTexture = new CGFtexture(this, 'textures/window.jpg');
-    this.buildingTexture = new CGFtexture(this, 'textures/building.jpeg');
+    this.buildingTexture = new CGFtexture(this, 'textures/building.jpg');
     this.doorTexture = new CGFtexture(this, 'textures/door.jpg');
     this.earthTexture = new CGFtexture(this, 'textures/earth.jpg');
     
