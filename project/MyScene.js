@@ -353,14 +353,14 @@ export class MyScene extends CGFscene {
       this.groundAppearance.apply();
       this.groundPlane.display();
       this.popMatrix();
-     
+       /*  
     // Display the building
     this.pushMatrix();
     this.translate(0, 0, 20);
     this.scale(4, 4, 4);
     this.building.display();
     this.popMatrix();
-      /*  
+    
     // Display the right forest
     this.pushMatrix();
     this.translate(50, 0, 30); // Position the forest behind the camera
