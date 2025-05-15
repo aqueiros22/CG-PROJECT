@@ -71,6 +71,7 @@ export class MyForest extends CGFobject {
                 const inclinationAxis = Math.random() < 0.5 ? 'x' : 'z';
 
                 // Select a random leaf texture from the array
+                
                 const randomLeafTexture = this.leafTextures[Math.floor(Math.random() * this.leafTextures.length)];
 
                 // Create the tree
