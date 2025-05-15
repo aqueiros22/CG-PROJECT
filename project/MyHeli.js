@@ -220,7 +220,7 @@ export class MyHeli extends CGFobject {
                 this.moveTowardsLake(0.2 * this.speedFactor);
             } else {
                 // Descend to water level
-                if (this.altitude > 0) {
+                if (this.altitude > -13) {
                     this.altitude -= 0.2 * this.speedFactor;
                     
                     // Ensure bucket is deployed
@@ -229,7 +229,7 @@ export class MyHeli extends CGFobject {
                     }
                 } else {
                     // At water level, fill bucket
-                    this.altitude = this.targetAltitude;
+                    this.altitude = -13;
                     
                     // Fill the bucket with water
                     this.hasBucket = true;
@@ -366,7 +366,7 @@ export class MyHeli extends CGFobject {
                 this.previousAltitude = this.altitude;
                 
                 // Descend to water level
-                this.targetAltitude = 2; // Low altitude just above water
+                this.targetAltitude = -13; // Low altitude just above water
                 this.isDescendingToWater = true;
             } else {
                 // Otherwise, initiate landing sequence to heliport

@@ -151,12 +151,12 @@ export class MyScene extends CGFscene {
    
     // Secondary light
     this.lights[1].setPosition(20, 20, -60, 1);
-    this.lights[1].setDiffuse(0.8, 0.8, 0.8, 1.0);
+    this.lights[1].setDiffuse(0.5, 0.5, 0.5, 1.0);
     this.lights[1].setSpecular(0.5, 0.5, 0.5, 1.0);
     this.lights[1].enable();
     this.lights[1].setVisible(true);
     this.lights[1].update();
-
+    
     //Fire light 
     this.lights[2].setPosition(55, 5, 20, 1);
     this.lights[2].setDiffuse(1.0, 0.6, 0.2, 1.0);
@@ -366,14 +366,14 @@ export class MyScene extends CGFscene {
     this.translate(50, 0, 30); // Position the forest behind the camera
     this.right_forest.display();
     this.popMatrix();
-     /*
+    
     // Display the left forest
     this.pushMatrix();
     this.translate(-50, 0, 30); // Position the forest behind the camera
     this.left_forest.display();
     this.popMatrix();
     
-    */
+
     // Display the back forest
     this.pushMatrix();
     this.translate(0, 0, -23); // Position the forest behind the camera
@@ -400,7 +400,7 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.fire.display();
     this.popMatrix();
-   /*
+   
     // Show light positions
     const lightPositions = [
       [20, 20, -60],   // Light 0
@@ -434,7 +434,7 @@ export class MyScene extends CGFscene {
     this.translate(0, 0, -23); // Position the mountain range behind the camera
     this.back_mountain.display();
     this.popMatrix();
-    */
+    
   }
 
 
