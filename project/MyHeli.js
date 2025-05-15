@@ -161,8 +161,8 @@ export class MyHeli extends CGFobject {
     update(deltaTime) {
         // Update rotor animations
         if (this.isFlying || this.isAscending || this.isLanding || this.isDescendingToWater) {
-            this.mainRotorAngle += this.rotationSpeed * (deltaTime / 50);
-            this.tailRotorAngle += this.rotationSpeed * 2 * (deltaTime / 50);
+            this.mainRotorAngle += this.rotationSpeed * 5 * (deltaTime / 50);
+            this.tailRotorAngle += this.rotationSpeed * 10 * (deltaTime / 50);
             
             // Keep angles in the range [0, 360]
             this.mainRotorAngle %= 360;

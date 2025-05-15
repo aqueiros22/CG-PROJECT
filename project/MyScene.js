@@ -148,7 +148,7 @@ export class MyScene extends CGFscene {
     this.lights[0].enable();
     this.lights[0].setVisible(true);
     this.lights[0].update();
-   
+   /*
     // Secondary light
     this.lights[1].setPosition(20, 20, -60, 1);
     this.lights[1].setDiffuse(0.5, 0.5, 0.5, 1.0);
@@ -156,7 +156,7 @@ export class MyScene extends CGFscene {
     this.lights[1].enable();
     this.lights[1].setVisible(true);
     this.lights[1].update();
-    
+    */
     //Fire light 
     this.lights[2].setPosition(55, 5, 20, 1);
     this.lights[2].setDiffuse(1.0, 0.6, 0.2, 1.0);
@@ -400,7 +400,7 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.fire.display();
     this.popMatrix();
-   
+    /*
     // Show light positions
     const lightPositions = [
       [20, 20, -60],   // Light 0
@@ -418,7 +418,7 @@ export class MyScene extends CGFscene {
       this.lightMarker.display();
       this.popMatrix();
     }
-      
+    */
     // Display the right mountain range
     this.pushMatrix();
     this.translate(50, 0, 30); // Position the mountain range behind the camera 
