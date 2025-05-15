@@ -353,7 +353,7 @@ export class MyScene extends CGFscene {
       this.groundAppearance.apply();
       this.groundPlane.display();
       this.popMatrix();
-        
+       /*  
     // Display the building
     this.pushMatrix();
     this.translate(0, 0, 20);
@@ -398,7 +398,7 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.fire.display();
     this.popMatrix();
-
+   
     // Show light positions
     const lightPositions = [
       [20, 20, -60],   // Light 0
@@ -406,7 +406,7 @@ export class MyScene extends CGFscene {
       [55, 5, 20]   // Light 2
       // Add more if you use more lights
     ];
-
+    */
     for (let i = 0; i < lightPositions.length; i++) {
       let pos = lightPositions[i];
 
