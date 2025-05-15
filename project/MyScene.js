@@ -360,7 +360,7 @@ export class MyScene extends CGFscene {
     this.scale(4, 4, 4);
     this.building.display();
     this.popMatrix();
-     /*  
+   
     // Display the right forest
     this.pushMatrix();
     this.translate(50, 0, 30); // Position the forest behind the camera
@@ -378,7 +378,7 @@ export class MyScene extends CGFscene {
     this.translate(0, 0, -23); // Position the forest behind the camera
     this.back_forest.display();
     this.popMatrix();
-
+    /*
     // Display the lake
     this.pushMatrix();
     this.lake.display();
