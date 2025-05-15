@@ -37,6 +37,8 @@ export class MyScene extends CGFscene {
     this.gl.enable(this.gl.CULL_FACE);
     this.gl.cullFace(this.gl.BACK);
     this.gl.depthFunc(this.gl.LEQUAL);
+    this.gl.enable(this.gl.BLEND); 
+    this.gl.blendFuncSeparate(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA, this.gl.ONE, this.gl.ONE);
 
     this.enableTextures(true);
 
