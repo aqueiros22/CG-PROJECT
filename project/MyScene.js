@@ -388,12 +388,13 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.rocks.display();
     this.popMatrix();
+    */
 
     // Display the helicopter
     this.pushMatrix();
     this.helicopter.display();
     this.popMatrix();
-
+    /*
     // Display fire
     this.pushMatrix();
     this.fire.display();
