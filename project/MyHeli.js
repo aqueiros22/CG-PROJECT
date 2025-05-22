@@ -40,7 +40,8 @@ export class MyHeli extends CGFobject {
         // Animation properties
         this.mainRotorAngle = 0;
         this.tailRotorAngle = 0;
-        this.rotationSpeed = 5; // degrees per update
+        this.rotationSpeed = 0; // Começa desligado
+        this.targetRotationSpeed = 5; // Velocidade normal
         
         // Position and orientation
         this.position = [0, 0, 0];
@@ -62,6 +63,8 @@ export class MyHeli extends CGFobject {
         this.isAscending = false;
         this.isMovingForward = false;
         this.isMovingBackward = false;
+        this.isStartingUp = false; // Novo estado para arranque das hélices
+        this.isStopping = false; // Novo estado para paragem das hélices
         
         // Movement parameters
         this.speedFactor = 1.0; // Default speed factor
@@ -163,14 +166,48 @@ export class MyHeli extends CGFobject {
     }
     
     update(deltaTime) {
-        // Update rotor animations
-        if (this.isFlying || this.isAscending || this.isLanding || this.isDescendingToWater) {
+        // Startup gradual das hélices
+        if (this.isStartingUp) {
+            if (this.rotationSpeed < this.targetRotationSpeed) {
+                this.rotationSpeed += 0.05; // Aumenta gradualmente
+                if (this.rotationSpeed > this.targetRotationSpeed)
+                    this.rotationSpeed = this.targetRotationSpeed;
+            } else {
+                // Quando atingir a velocidade, inicia subida
+                this.isStartingUp = false;
+                this.isAscending = true;
+                console.log("Rotors at speed, taking off");
+            }
+            // Rodar hélices mesmo durante o arranque
             this.mainRotorAngle += this.rotationSpeed * 5 * (deltaTime / 50);
             this.tailRotorAngle += this.rotationSpeed * 10 * (deltaTime / 50);
-            
-            // Keep angles in the range [0, 360]
             this.mainRotorAngle %= 360;
             this.tailRotorAngle %= 360;
+        } else if (this.isStopping) {
+            // Desaceleração gradual das hélices
+            if (this.rotationSpeed > 0) {
+                this.rotationSpeed -= 0.05;
+                if (this.rotationSpeed < 0) this.rotationSpeed = 0;
+            } else {
+                this.rotationSpeed = 0;
+                this.isStopping = false;
+                console.log("Rotors stopped");
+            }
+            // Rodar hélices enquanto desaceleram
+            this.mainRotorAngle += this.rotationSpeed * 5 * (deltaTime / 50);
+            this.tailRotorAngle += this.rotationSpeed * 10 * (deltaTime / 50);
+            this.mainRotorAngle %= 360;
+            this.tailRotorAngle %= 360;
+        } else {
+            // Update rotor animations
+            if (this.isFlying || this.isAscending || this.isLanding || this.isDescendingToWater) {
+                this.mainRotorAngle += this.rotationSpeed * 5 * (deltaTime / 50);
+                this.tailRotorAngle += this.rotationSpeed * 10 * (deltaTime / 50);
+                
+                // Keep angles in the range [0, 360]
+                this.mainRotorAngle %= 360;
+                this.tailRotorAngle %= 360;
+            }
         }
         
         // Handle automatic ascent
@@ -212,7 +249,8 @@ export class MyHeli extends CGFobject {
                     this.altitude = 0.5;
                     this.isLanding = false;
                     this.isFlying = false;
-                    console.log("Landed on heliport");
+                    this.isStopping = true;
+                    console.log("Landing complete, stopping rotors");
                 }
             }
         }
@@ -347,12 +385,12 @@ export class MyHeli extends CGFobject {
     
     // Methods to control the helicopter
     takeOff() {
-        if (!this.isFlying && !this.isAscending) {
-            console.log("Taking off");
-            this.isAscending = true;
+        if (!this.isFlying && !this.isAscending && !this.isStartingUp) {
+            console.log("Starting up rotors");
+            this.isStartingUp = true;
             this.isLanding = false;
         } else if (this.isFlying) {
-            // If already flying, just ascend
+            // Se já está a voar, sobe normalmente
             this.moveUp(0.3 * this.speedFactor);
         }
     }
@@ -774,4 +812,4 @@ export class MyHeli extends CGFobject {
             return false;
         }
     }
-} 
+}
