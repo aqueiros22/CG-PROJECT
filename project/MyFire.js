@@ -133,24 +133,26 @@ export class MyFire extends CGFobject {
         if (this.smoke && this.smoke.isActive) {
             this.smoke.update(t);
         }
-        // Remove animação das chamas do JS
         if (this.lastTime === 0) {
             this.lastTime = t;
             return;
         }
         this.lastTime = t;
-        // Extinção do fogo continua igual
+        // Extinção gradual do fogo
         if (this.isExtinguishing) {
             const extinguishElapsedTime = t - this.extinguishStartTime;
-            if (extinguishElapsedTime >= 3000) {
+            const extinguishDuration = 3000;
+            this.extinguishFactor = Math.max(0, 1 - extinguishElapsedTime / extinguishDuration);
+            if (extinguishElapsedTime >= extinguishDuration) {
                 this.isActive = false;
                 this.isExtinguishing = false;
+                this.extinguishFactor = 0;
                 console.log("Fire fully extinguished after delay!");
             }
-            // Não precisa mais animar flames aqui
             return;
+        } else {
+            this.extinguishFactor = 1;
         }
-        // Não faz mais animação normal das chamas aqui
     }
     
     /**
@@ -231,12 +233,14 @@ export class MyFire extends CGFobject {
             this.scene.pushMatrix();
             this.scene.translate(flame.position[0], flame.position[1], flame.position[2]);
             this.scene.rotate(flame.rotation, 0, 1, 0);
-            // Não faz mais scale animado em JS, só aplica o tamanho base
-            this.scene.scale(flame.width, flame.height, flame.width);
+            // Aplica o fator de extinção na escala
+            const scaleH = flame.height * (this.extinguishFactor ?? 1);
+            const scaleW = flame.width * (this.extinguishFactor ?? 1);
+            this.scene.scale(scaleW, scaleH, scaleW);
             // Passa uniforms de animação para o shader
             this.fireshader.setUniformsValues({
-                uFlameHeight: flame.height,
-                uFlameWidth: flame.width,
+                uFlameHeight: scaleH,
+                uFlameWidth: scaleW,
                 uFlamePhase: flame.phase,
                 uFlameSpeed: flame.speed
             });
