@@ -29,6 +29,7 @@ export class MyLake extends CGFobject {
         this.waterMaterial.setSpecular(0.7, 0.7, 1.0, 1.0);
         this.waterMaterial.setShininess(50.0);
         this.waterMaterial.setTexture(this.waterTexture);
+        this.waterMaterial.setTextureWrap('CLAMP_TO_EDGE', 'CLAMP_TO_EDGE');
         
         // Create water shader
         this.waterShader = new CGFshader(this.scene.gl, 'shaders/water.vert', 'shaders/water.frag');
@@ -127,8 +128,8 @@ export class MyLake extends CGFobject {
                 
                 // Texture coordinates - vary based on position for more natural look
                 // Add some distortion to texture coords for more natural water appearance
-                const texU = u * 4 + 0.05 * Math.sin(v * 6);
-                const texV = v * 4 + 0.05 * Math.sin(u * 6);
+                const texU = u;
+                const texV = v;
                 this.texCoords.push(texU, texV);
             }
         }
