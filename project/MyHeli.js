@@ -166,6 +166,24 @@ export class MyHeli extends CGFobject {
     }
     
     update(deltaTime) {
+        // --- HELIPORT BLINK CONTROL ---
+        // Takeoff: blink UP enquanto isAscending
+        if (this.isAscending) {
+            if (this.scene && this.scene.helipadBlinkType !== 'UP') {
+                if (this.scene.startHelipadBlink) this.scene.startHelipadBlink('UP');
+            }
+        } else if (this.isLanding || this.isStopping) {
+            // Landing: blink DOWN enquanto isLanding ou isStopping
+            if (this.scene && this.scene.helipadBlinkType !== 'DOWN') {
+                if (this.scene.startHelipadBlink) this.scene.startHelipadBlink('DOWN');
+            }
+        } else {
+            // Em qualquer outro estado, garantir que o blink está parado
+            if (this.scene && this.scene.helipadBlinkActive) {
+                if (this.scene.stopHelipadBlink) this.scene.stopHelipadBlink();
+            }
+        }
+        
         // Startup gradual das hélices
         if (this.isStartingUp) {
             if (this.rotationSpeed < this.targetRotationSpeed) {

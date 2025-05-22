@@ -28,6 +28,8 @@ export class MyBuilding extends CGFobject {
         
         // Create helipad texture
         this.helipadTexture = new CGFtexture(scene, 'textures/heliportpad2.jpg');
+        this.helipadTextureUP = new CGFtexture(scene, 'textures/heliportpad2UP.png');
+        this.helipadTextureDOWN = new CGFtexture(scene, 'textures/heliportpad2DOWN.png');
         
         // Create sign texture
         this.signTexture = new CGFtexture(scene, 'textures/bombeiros.jpg');
@@ -69,6 +71,17 @@ export class MyBuilding extends CGFobject {
         this.floorHeight = 1.0;
         this.buildingHeight = this.centralFloors * this.floorHeight;
         this.lateralHeight = this.floors * this.floorHeight;
+    }
+
+    setHelipadTexture(type) {
+        // type: 'H', 'UP', or 'DOWN'
+        if (type === 'UP') {
+            this.helipadMaterial.setTexture(this.helipadTextureUP);
+        } else if (type === 'DOWN') {
+            this.helipadMaterial.setTexture(this.helipadTextureDOWN);
+        } else {
+            this.helipadMaterial.setTexture(this.helipadTexture);
+        }
     }
 
     display() {

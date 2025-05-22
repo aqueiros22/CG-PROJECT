@@ -23,6 +23,12 @@ export class MyScene extends CGFscene {
     this.lastUpdateTime = 0;
     this.showAxis = true;
     this.lastTime = 0;
+    this.helipadBlinkState = null; // null, 'UP', or 'DOWN'
+    this.helipadBlinkTimer = 0;
+    this.helipadBlinkInterval = 250; // ms
+    this.helipadBlinkActive = false;
+    this.helipadBlinkType = null; // 'UP' or 'DOWN'
+    this.helipadBlinkElapsed = 0;
   }
   init(application) {
     super.init(application);
@@ -288,6 +294,25 @@ export class MyScene extends CGFscene {
       console.log(text);
   }
 
+  startHelipadBlink(type) {
+    // type: 'UP' or 'DOWN'
+    this.helipadBlinkActive = true;
+    this.helipadBlinkType = type;
+    this.helipadBlinkElapsed = 0;
+    this.helipadBlinkState = type; // Start with the blink texture immediately
+    if (this.building && this.building.setHelipadTexture)
+      this.building.setHelipadTexture(type);
+  }
+
+  stopHelipadBlink() {
+    this.helipadBlinkActive = false;
+    this.helipadBlinkType = null;
+    this.helipadBlinkElapsed = 0;
+    this.helipadBlinkState = null;
+    if (this.building && this.building.setHelipadTexture)
+      this.building.setHelipadTexture('H');
+  }
+
   update(t) {
     this.checkKeys();
     
@@ -323,6 +348,19 @@ export class MyScene extends CGFscene {
         this.lights[2].setVisible(false);
       }
       this.lights[2].update();
+    }
+    // Helipad blinking logic
+    if (this.helipadBlinkActive && this.building && this.building.setHelipadTexture) {
+      this.helipadBlinkElapsed += t - this.lastTime;
+      if (this.helipadBlinkElapsed >= this.helipadBlinkInterval) {
+        this.helipadBlinkElapsed = 0;
+        if (this.helipadBlinkState === this.helipadBlinkType) {
+          this.helipadBlinkState = 'H';
+        } else {
+          this.helipadBlinkState = this.helipadBlinkType;
+        }
+        this.building.setHelipadTexture(this.helipadBlinkState);
+      }
     }
     // Store the current time for animations
     this.lastTime = t;
