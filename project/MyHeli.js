@@ -307,11 +307,13 @@ export class MyHeli extends CGFobject {
                     }
                     // Adiciona splash na posição do balde
                     if (typeof MyWaterSplash !== 'undefined') {
+                        // Posição exata do centro do balde
+                        const bucketY = this.position[1] + this.altitude - this.bodyHeight/2 - 2.5;
                         const splash = new MyWaterSplash(
                             this.scene,
-                            [this.position[0], this.altitude - this.bodyHeight/2 - 2.5, this.position[2]]
+                            [this.position[0], bucketY, this.position[2]]
                         );
-                        splash.start(this.scene.lastUpdateTime, [this.position[0], this.altitude - this.bodyHeight/2 - 2.5, this.position[2]]);
+                        splash.start(this.scene.lastUpdateTime, [this.position[0], bucketY+2.5, this.position[2]]);
                         this.waterSplashes.push(splash);
                     }
                     this.isDescendingToWater = false;
