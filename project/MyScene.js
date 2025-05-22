@@ -32,8 +32,6 @@ export class MyScene extends CGFscene {
 
     //Background color
 
-    this.gl.enable(this.gl.BLEND);
-    this.gl.blendFuncSeparate(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA, this.gl.ONE, this.gl.ONE);
     
     this.gl.clearDepth(100.0);
     this.gl.enable(this.gl.DEPTH_TEST);
@@ -43,6 +41,7 @@ export class MyScene extends CGFscene {
     this.gl.enable(this.gl.BLEND); 
     this.gl.blendFuncSeparate(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA, this.gl.ONE, this.gl.ONE);
 
+    
     this.enableTextures(true);
 
     this.setUpdatePeriod(50);
@@ -136,7 +135,7 @@ export class MyScene extends CGFscene {
     this.rocks = new MyRocks(this, 80, this.lake.position, this.lake.width, this.lake.length);
 
     // Create forest fire
-    this.fire = new MyFire(this, [60, 0, 20], 10, 7);
+    this.fire = new MyFire(this, [60, 0, 20], 20, 10);
 
     // Load rock texture for mountains
     this.rockTexture = new CGFtexture(this, 'textures/granite.jpg');

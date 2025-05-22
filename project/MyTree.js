@@ -84,9 +84,9 @@ export class MyTree extends CGFobject {
         
         // Shadow material
         this.shadowMaterial = new CGFappearance(this.scene);
-        this.shadowMaterial.setAmbient(0.1, 0.1, 0.1, 0.2);  // Black with moderate alpha
-        this.shadowMaterial.setDiffuse(0.0, 0.0, 0.0, 0.2);  // Black with moderate alpha
-        this.shadowMaterial.setSpecular(0.0, 0.0, 0.0, 0.0); // No specular
+        this.shadowMaterial.setAmbient(0, 0, 0, 1);  // Black with moderate alpha
+        this.shadowMaterial.setDiffuse(0.0, 0.0, 0.0, 1);  // Black with moderate alpha
+        this.shadowMaterial.setSpecular(0.0, 0.0, 0.0, 1); // No specular
         this.shadowMaterial.setShininess(0.0);               // No shininess
         this.shadowMaterial.setTexture(this.shadowTexture);
         this.shadowMaterial.setTextureWrap('CLAMP_TO_EDGE', 'CLAMP_TO_EDGE');
@@ -211,11 +211,7 @@ export class MyTree extends CGFobject {
     /**
      * Display the tree shadow on the ground
      */
-    displayShadow() {
-        // Enable blending for transparency
-        this.scene.gl.enable(this.scene.gl.BLEND);
-        this.scene.gl.blendFunc(this.scene.gl.SRC_ALPHA, this.scene.gl.ONE_MINUS_SRC_ALPHA);
-        
+    displayShadow() {        
         this.scene.pushMatrix();
         
         // Position shadow on the ground (y = 0.01 to avoid z-fighting)
@@ -235,8 +231,6 @@ export class MyTree extends CGFobject {
         this.shadow.display();
         
         this.scene.popMatrix();
-        
-        // Disable blending
-        this.scene.gl.disable(this.scene.gl.BLEND);
+
     }
 } 

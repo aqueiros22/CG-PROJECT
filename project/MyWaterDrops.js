@@ -167,10 +167,6 @@ export class MyWaterDrops extends CGFobject {
     display() {
         if (!this.isActive) return;
         
-        // Enable blending for transparency
-        this.scene.gl.enable(this.scene.gl.BLEND);
-        this.scene.gl.blendFunc(this.scene.gl.SRC_ALPHA, this.scene.gl.ONE_MINUS_SRC_ALPHA);
-        
         // Apply water material
         this.waterMaterial.apply();
         
@@ -191,8 +187,6 @@ export class MyWaterDrops extends CGFobject {
                 this.scene.popMatrix();
             }
         }
-        
-        // Disable blending
-        this.scene.gl.disable(this.scene.gl.BLEND);
+
     }
 } 
