@@ -262,28 +262,28 @@ export class MyHeli extends CGFobject {
                 this.moveTowardsLake(0.2 * this.speedFactor);
             } else {
                 // Descend to water level
-                if (this.altitude > -13) {
+                if (this.altitude > -15) { 
                     this.altitude -= 0.2 * this.speedFactor;
-                    
                     // Ensure bucket is deployed
                     if (!this.isBucketDeployed) {
                         this.isBucketDeployed = true;
                     }
                 } else {
                     // At water level, fill bucket
-                    this.altitude = -13;
-                    
+                    this.altitude = -15;
                     // Fill the bucket with water
                     this.hasBucket = true;
                     this.bucketFilled = true;
                     console.log("Bucket filled with water");
-                    
+                    // Trigger lake wave boost
+                    if (this.scene.lake && typeof this.scene.lake.boostWaves === 'function') {
+                        this.scene.lake.boostWaves();
+                    }
                     // Start ascending back to previous altitude
                     this.isDescendingToWater = false;
                     this.isWaterFilling = false;
                     this.isAscending = true;
                     this.cruisingAltitude = this.previousAltitude;
-                    
                     console.log("Ascending back to cruising altitude");
                 }
             }
