@@ -71,6 +71,19 @@ export class MyBuilding extends CGFobject {
         this.floorHeight = 1.0;
         this.buildingHeight = this.centralFloors * this.floorHeight;
         this.lateralHeight = this.floors * this.floorHeight;
+
+        // Luzes dos cantos do heliporto
+        this.helipadLightsActive = false;
+        this.helipadLightMaterial = new CGFappearance(scene);
+        this.helipadLightMaterial.setAmbient(0.1, 0.1, 0.1, 1.0);
+        this.helipadLightMaterial.setDiffuse(0.2, 0.2, 0.2, 1.0);
+        this.helipadLightMaterial.setSpecular(0.8, 0.8, 0.8, 1.0);
+        this.helipadLightMaterial.setShininess(10.0);
+        this.helipadLightMaterial.setEmission(0, 0, 0, 1.0); // Inicialmente sem emissão
+        this.helipadLightPulseColor = [1.0, 0.8, 0.2, 1.0]; // Amarelo quente
+        this.helipadLightRadius = 0.15;
+        this.helipadLightHeight = 0.12;
+        this.helipadLightQuad = new MyQuad(scene);
     }
 
     setHelipadTexture(type) {
@@ -82,6 +95,10 @@ export class MyBuilding extends CGFobject {
         } else {
             this.helipadMaterial.setTexture(this.helipadTexture);
         }
+    }
+
+    setHelipadLightsActive(active) {
+        this.helipadLightsActive = active;
     }
 
     display() {
@@ -151,6 +168,42 @@ export class MyBuilding extends CGFobject {
         this.helipadMaterial.apply();
         this.quad.display();
         this.scene.popMatrix();
+
+        // Luzes dos cantos do heliporto (apenas levantar/aterrar)
+        if (this.helipadLightsActive) {
+            const y = this.buildingHeight + 0.13;
+            const hw = this.centralWidth / 4; // metade do heliporto
+            const hd = this.depth / 4;
+            const r = this.helipadLightRadius;
+            const h = this.helipadLightHeight;
+            // Cantos do heliporto
+            const corners = [
+                [ hw - r, y,  hd - r],
+                [-hw + r, y,  hd - r],
+                [ hw - r, y, -hd + r],
+                [-hw + r, y, -hd + r],
+            ];
+            let emission = [0,0,0,1];
+            if (this.scene && typeof this.scene.lastTime === 'number') {
+                const t = this.scene.lastTime / 400.0;
+                const pulse = 0.5 + 0.5 * Math.sin(t * 2 * Math.PI); // 0..1
+                emission = [
+                    this.helipadLightPulseColor[0] * pulse,
+                    this.helipadLightPulseColor[1] * pulse,
+                    this.helipadLightPulseColor[2] * pulse,
+                    1.0
+                ];
+            }
+            this.helipadLightMaterial.setEmission(...emission);
+            for (const [x, y, z] of corners) {
+                this.scene.pushMatrix();
+                this.scene.translate(x, y, z);
+                this.scene.scale(r, h, r);
+                this.helipadLightMaterial.apply();
+                this.helipadLightQuad.display();
+                this.scene.popMatrix();
+            }
+        }
         
         // Display windows on central module (except ground floor)
         for (let floor = 2; floor <= this.centralFloors; floor++) {

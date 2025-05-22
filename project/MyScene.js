@@ -362,6 +362,18 @@ export class MyScene extends CGFscene {
         this.building.setHelipadTexture(this.helipadBlinkState);
       }
     }
+    // Ativar luzes do heliporto só durante levantar e aterrar
+    let heli = this.helicopter;
+    let active = false;
+    if (heli) {
+      const nearHeliport = heli.distanceToHeliport && heli.distanceToHeliport() < 10;
+      if (nearHeliport && (heli.isStartingUp || heli.isAscending || heli.isLanding || heli.isStopping)) {
+        active = true;
+      }
+    }
+    if (this.building && this.building.setHelipadLightsActive) {
+      this.building.setHelipadLightsActive(active);
+    }
     // Store the current time for animations
     this.lastTime = t;
   }
@@ -449,7 +461,6 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.helicopter.display();
     this.popMatrix();
-  
     // Display fire
     this.pushMatrix();
     this.fire.display();

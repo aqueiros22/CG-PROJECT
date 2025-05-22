@@ -166,21 +166,27 @@ export class MyHeli extends CGFobject {
     }
     
     update(deltaTime) {
-        // --- HELIPORT BLINK CONTROL ---
-        // Takeoff: blink UP enquanto isAscending
-        if (this.isAscending) {
+        // --- HELIPORT BLINK/LIGHTS CONTROL ---
+        // Só ativa se perto do heliporto
+        const nearHeliport = this.distanceToHeliport() < 10;
+        if ((this.isStartingUp || this.isAscending) && nearHeliport) {
             if (this.scene && this.scene.helipadBlinkType !== 'UP') {
                 if (this.scene.startHelipadBlink) this.scene.startHelipadBlink('UP');
+                this.scene.building.setHelipadLightsActive(true);
             }
-        } else if (this.isLanding || this.isStopping) {
-            // Landing: blink DOWN enquanto isLanding ou isStopping
+        } else if ((this.isLanding || this.isStopping) && nearHeliport) {
             if (this.scene && this.scene.helipadBlinkType !== 'DOWN') {
                 if (this.scene.startHelipadBlink) this.scene.startHelipadBlink('DOWN');
             }
+            if (this.scene && this.scene.building && this.scene.building.setHelipadLightsActive) {
+                this.scene.building.setHelipadLightsActive(true);
+            }
         } else {
-            // Em qualquer outro estado, garantir que o blink está parado
             if (this.scene && this.scene.helipadBlinkActive) {
                 if (this.scene.stopHelipadBlink) this.scene.stopHelipadBlink();
+            }
+            if (this.scene && this.scene.building && this.scene.building.setHelipadLightsActive) {
+                this.scene.building.setHelipadLightsActive(false);
             }
         }
         
@@ -297,6 +303,7 @@ export class MyHeli extends CGFobject {
                     if (this.scene.lake && typeof this.scene.lake.boostWaves === 'function') {
                         this.scene.lake.boostWaves();
                     }
+                  
                     // Start ascending back to previous altitude
                     this.isDescendingToWater = false;
                     this.isWaterFilling = false;
