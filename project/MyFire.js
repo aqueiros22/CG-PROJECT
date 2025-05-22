@@ -1,4 +1,4 @@
-import { CGFobject, CGFappearance, CGFtexture } from '../lib/CGF.js';
+import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../lib/CGF.js';
 import { MyPyramid } from './MyPyramid.js';
 import { MySmoke } from './MySmoke.js';
 
@@ -64,6 +64,9 @@ export class MyFire extends CGFobject {
         // Load smoke texture
         this.smokeTexture = new CGFtexture(this.scene, 'textures/smoke.jpg');
         this.smokeMaterial.setTexture(this.smokeTexture);
+
+        this.fireshader = new CGFshader(this.scene.gl, 'shaders/fire.vert', 'shaders/fire.frag');
+        this.fireshader.setUniformsValues({ uTime: 0, uSampler: 0 });
         
     }
     
@@ -228,29 +231,27 @@ export class MyFire extends CGFobject {
         if (this.smoke && this.smoke.isActive) {
             this.smoke.display();
         }
-        
         if (!this.isActive) return;
-        
+
         // Apply fire material
         this.fireMaterial.apply();
-        
+
+        // Ativar o shader de fogo antes de desenhar as chamas
+        this.scene.setActiveShader(this.fireshader);
+        this.fireTexture.bind(0);
+        this.fireshader.setUniformsValues({ uTime: performance.now() / 1000.0 });
+
         // Draw each flame as a pyramid
         for (const flame of this.flames) {
             this.scene.pushMatrix();
-            
-            // Position the flame
             this.scene.translate(flame.position[0], flame.position[1], flame.position[2]);
-            
-            // Rotate the flame
             this.scene.rotate(flame.rotation, 0, 1, 0);
-            
-            // Scale the flame according to current animation values
             this.scene.scale(flame.currentWidth, flame.currentHeight, flame.currentWidth);
-            
-            // Draw flame using pyramid primitive
             this.flamePrimitive.display();
-            
             this.scene.popMatrix();
         }
+
+        // Restaurar shader padrão
+        this.scene.setActiveShader(this.scene.defaultShader);
     }
-} 
+}
