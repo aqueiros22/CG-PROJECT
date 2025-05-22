@@ -154,15 +154,7 @@ export class MyScene extends CGFscene {
     this.lights[0].enable();
     this.lights[0].setVisible(true);
     this.lights[0].update();
-   /*
-    // Secondary light
-    this.lights[1].setPosition(20, 20, -60, 1);
-    this.lights[1].setDiffuse(0.5, 0.5, 0.5, 1.0);
-    this.lights[1].setSpecular(0.5, 0.5, 0.5, 1.0);
-    this.lights[1].enable();
-    this.lights[1].setVisible(true);
-    this.lights[1].update();
-    */
+   
     //Fire light 
     this.lights[2].setPosition(55, 5, 20, 1);
     this.lights[2].setDiffuse(1.0, 0.6, 0.2, 1.0);
@@ -170,9 +162,7 @@ export class MyScene extends CGFscene {
     this.lights[2].enable();
     this.lights[2].setVisible(true);
     this.lights[2].update();
-    
-
-    
+       
 
   }
 
@@ -316,7 +306,24 @@ export class MyScene extends CGFscene {
 
     // Update fire animation
     this.fire.update(t);
-    
+    // Apaga a luz do fogo se o fogo não estiver ativo ou diminui a intensidade conforme o fogo apaga
+    if (this.lights[2]) {
+      if (this.fire.isActive) {
+        this.lights[2].enable();
+        this.lights[2].setVisible(true);
+        // Ajusta intensidade conforme extinção
+        let intensity = (typeof this.fire.extinguishFactor === 'number') ? this.fire.extinguishFactor : 1.0;
+        // Clamp para evitar valores fora do intervalo
+        intensity = Math.max(0, Math.min(1, intensity));
+        // Interpola cor e intensidade
+        this.lights[2].setDiffuse(1.0 * intensity, 0.6 * intensity, 0.2 * intensity, 1.0);
+        this.lights[2].setSpecular(1.0 * intensity, 0.5 * intensity, 0.2 * intensity, 1.0);
+      } else {
+        this.lights[2].disable();
+        this.lights[2].setVisible(false);
+      }
+      this.lights[2].update();
+    }
     // Store the current time for animations
     this.lastTime = t;
   }
