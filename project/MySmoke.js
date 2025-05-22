@@ -1,4 +1,4 @@
-import { CGFobject, CGFappearance, CGFtexture } from '../lib/CGF.js';
+import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../lib/CGF.js';
 import { MySphere } from './MySphere.js';
 
 /**
@@ -45,6 +45,10 @@ export class MySmoke extends CGFobject {
         // Load smoke texture
         this.smokeTexture = new CGFtexture(this.scene, 'textures/smoke.jpg');
         this.smokeMaterial.setTexture(this.smokeTexture);
+        
+        // Shader para fumo com alpha radial
+        this.smokeShader = new CGFshader(this.scene.gl, 'shaders/smoke.vert', 'shaders/smoke.frag');
+        this.smokeShader.setUniformsValues({ uSampler: 0 });
     }
     
     /**
@@ -52,8 +56,7 @@ export class MySmoke extends CGFobject {
      */
     generateParticles() {
         this.particles = [];
-        const numParticles = 50; // Number of smoke particles
-        
+        const numParticles = 120; // Mais partículas de fumo para maior densidade
         for (let i = 0; i < numParticles; i++) {
             // Random position within smoke area
             const offsetX = (Math.random() - 0.5) * this.size;
@@ -179,32 +182,20 @@ export class MySmoke extends CGFobject {
      */
     display() {
         if (!this.isActive) return;
-        
-        // Apply smoke material
-        this.smokeMaterial.apply();
-        
-        // Draw each active smoke particle
+        // Aplica o shader de fumo
+        this.scene.setActiveShader(this.smokeShader);
+        this.smokeTexture.bind(0);
         for (const particle of this.particles) {
             if (particle.active && particle.opacity > 0) {
-                // Set material opacity
-                this.smokeMaterial.setDiffuse(0.7, 0.7, 0.7, particle.opacity);
-                this.smokeMaterial.setAmbient(0.5, 0.5, 0.5, particle.opacity);
-                this.smokeMaterial.apply();
-                
+                this.smokeShader.setUniformsValues({ uAlpha: particle.opacity });
                 this.scene.pushMatrix();
-                
-                // Position the particle
                 this.scene.translate(particle.position[0], particle.position[1], particle.position[2]);
-                
-                // Scale the particle
                 this.scene.scale(particle.size, particle.size, particle.size);
-                
-                // Draw smoke particle using sphere primitive
                 this.smokePrimitive.display();
-                
                 this.scene.popMatrix();
             }
         }
-        
+        // Restaura shader padrão
+        this.scene.setActiveShader(this.scene.defaultShader);
     }
-} 
+}
