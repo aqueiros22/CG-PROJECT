@@ -11,6 +11,7 @@ import { CGFobject, CGFappearance, CGFtexture } from '../lib/CGF.js';
 import { MySphere } from './MySphere.js';
 import { MyCylinder } from './MyCylinder.js';
 import { MyWaterDrops } from './MyWaterDrops.js';
+import { MyWaterSplash } from './MyWaterSplash.js';
 
 /**
  * MyHeli - A helicopter model with animated parts
@@ -92,6 +93,9 @@ export class MyHeli extends CGFobject {
         
         // Create materials and textures
         this.initMaterials();
+        
+        // Initialize water splashes array
+        this.waterSplashes = [];
     }
     
     initPrimitives() {
@@ -295,16 +299,21 @@ export class MyHeli extends CGFobject {
                 } else {
                     // At water level, fill bucket
                     this.altitude = -15;
-                    // Fill the bucket with water
                     this.hasBucket = true;
                     this.bucketFilled = true;
                     console.log("Bucket filled with water");
-                    // Trigger lake wave boost
                     if (this.scene.lake && typeof this.scene.lake.boostWaves === 'function') {
                         this.scene.lake.boostWaves();
                     }
-                  
-                    // Start ascending back to previous altitude
+                    // Adiciona splash na posição do balde
+                    if (typeof MyWaterSplash !== 'undefined') {
+                        const splash = new MyWaterSplash(
+                            this.scene,
+                            [this.position[0], this.altitude - this.bodyHeight/2 - 2.5, this.position[2]]
+                        );
+                        splash.start(this.scene.lastUpdateTime, [this.position[0], this.altitude - this.bodyHeight/2 - 2.5, this.position[2]]);
+                        this.waterSplashes.push(splash);
+                    }
                     this.isDescendingToWater = false;
                     this.isWaterFilling = false;
                     this.isAscending = true;
@@ -362,6 +371,15 @@ export class MyHeli extends CGFobject {
         if (this.waterDrops && this.waterDrops.isActive) {
             this.waterDrops.update(this.scene.lastUpdateTime);
         }
+            
+        // Atualiza todos os splashes ativos
+        this.waterSplashes = this.waterSplashes.filter(splash => {
+            if (splash.isActive) {
+                splash.update(this.scene.lastUpdateTime);
+                return true;
+            }
+            return false;
+        });
     }
     
     // Calculate distance to heliport
@@ -680,6 +698,11 @@ export class MyHeli extends CGFobject {
         // Display water drops if active - IMPORTANT: display outside the helicopter's matrix
         if (this.waterDrops && this.waterDrops.isActive) {
             this.waterDrops.display();
+        }
+        
+        // Exibe todos os splashes ativos
+        for (const splash of this.waterSplashes) {
+            if (splash.isActive) splash.display();
         }
     }
     
