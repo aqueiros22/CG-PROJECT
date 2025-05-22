@@ -75,24 +75,36 @@ export class MyFire extends CGFobject {
      */
     generateFlames() {
         this.flames = [];
-        const numFlames = this.intensity * 10; // More flames for higher intensity
-        
+        const numFlames = this.intensity * 10;
+        const maxRadius = this.size * 0.5;
+        const minHeight = 1.5;
+        const maxHeight = 2.5 * (this.intensity / 5);
+        const minWidth = 1;
+        const maxWidth = 2.5 * (this.intensity / 5);
+        const minAspect = 4; // altura/largura mínima
+        const maxAspect = 6; // altura/largura máxima
+
         for (let i = 0; i < numFlames; i++) {
-            // Random position within fire area
-            const offsetX = (Math.random() - 0.5) * this.size;
-            const offsetZ = (Math.random() - 0.5) * this.size;
-            
-            // Random height and width for the flame
-            const height = 1 + Math.random() * 3 * (this.intensity / 5);
-            const width = 0.5 + Math.random() * 1.5;
-            
-            // Random rotation around Y axis
+            const angle = Math.random() * 2 * Math.PI;
+            const radius = Math.sqrt(Math.random()) * maxRadius;
+            const offsetX = Math.cos(angle) * radius;
+            const offsetZ = Math.sin(angle) * radius;
+
+            const normDist = radius / maxRadius;
+            let height = minHeight + (1.0 - normDist) * (maxHeight - minHeight) + Math.random() * 0.2;
+            let width = minWidth + (1.0 - normDist) * (maxWidth - minWidth) + Math.random() * 0.08;
+
+            const aspect = height / width;
+            if (aspect < minAspect) width = height / minAspect;
+            if (aspect > maxAspect) width = height / maxAspect;
+
+            // Clamp width para garantir limites
+            width = Math.max(minWidth, Math.min(width, maxWidth));
+
             const rotation = Math.random() * Math.PI * 2;
-            
-            // Random animation phase
             const phase = Math.random() * Math.PI * 2;
             const speed = 2 + Math.random() * 3;
-            
+
             // Create flame object
             const flame = {
                 position: [
@@ -108,7 +120,6 @@ export class MyFire extends CGFobject {
                 currentHeight: height,
                 currentWidth: width
             };
-            
             this.flames.push(flame);
         }
     }
@@ -122,50 +133,24 @@ export class MyFire extends CGFobject {
         if (this.smoke && this.smoke.isActive) {
             this.smoke.update(t);
         }
-        
-        // Calculate time delta
+        // Remove animação das chamas do JS
         if (this.lastTime === 0) {
             this.lastTime = t;
             return;
         }
-        
-        const deltaTime = t - this.lastTime;
         this.lastTime = t;
-        
-        // Handle fire extinguishing with delay
+        // Extinção do fogo continua igual
         if (this.isExtinguishing) {
             const extinguishElapsedTime = t - this.extinguishStartTime;
-            
-            // After 3 seconds (3000ms), fully extinguish the fire
             if (extinguishElapsedTime >= 3000) {
                 this.isActive = false;
                 this.isExtinguishing = false;
                 console.log("Fire fully extinguished after delay!");
-            } else {
-                // During the 3-second delay, gradually reduce the fire intensity
-                const reductionFactor = 1 - (extinguishElapsedTime / 3000);
-                
-                // Update flames to show gradual extinguishing
-                for (const flame of this.flames) {
-                    flame.currentHeight = flame.height * reductionFactor * (0.8 + 0.2 * Math.sin(t/1000 * flame.speed + flame.phase));
-                    flame.currentWidth = flame.width * reductionFactor * (0.9 + 0.1 * Math.cos(t/800 * flame.speed + flame.phase));
-                }
-                
-                return; // Skip normal flame animation during extinguishing
             }
+            // Não precisa mais animar flames aqui
+            return;
         }
-        
-        // Normal flame animation (only if fire is active and not extinguishing)
-        if (this.isActive) {
-            // Update each flame
-            for (const flame of this.flames) {
-                // Animate flame height using sine wave
-                flame.currentHeight = flame.height * (0.8 + 0.2 * Math.sin(t/1000 * flame.speed + flame.phase));
-                
-                // Animate flame width
-                flame.currentWidth = flame.width * (0.9 + 0.1 * Math.cos(t/800 * flame.speed + flame.phase));
-            }
-        }
+        // Não faz mais animação normal das chamas aqui
     }
     
     /**
@@ -246,7 +231,15 @@ export class MyFire extends CGFobject {
             this.scene.pushMatrix();
             this.scene.translate(flame.position[0], flame.position[1], flame.position[2]);
             this.scene.rotate(flame.rotation, 0, 1, 0);
-            this.scene.scale(flame.currentWidth, flame.currentHeight, flame.currentWidth);
+            // Não faz mais scale animado em JS, só aplica o tamanho base
+            this.scene.scale(flame.width, flame.height, flame.width);
+            // Passa uniforms de animação para o shader
+            this.fireshader.setUniformsValues({
+                uFlameHeight: flame.height,
+                uFlameWidth: flame.width,
+                uFlamePhase: flame.phase,
+                uFlameSpeed: flame.speed
+            });
             this.flamePrimitive.display();
             this.scene.popMatrix();
         }

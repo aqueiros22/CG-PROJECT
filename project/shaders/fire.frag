@@ -23,7 +23,7 @@ void main() {
     vec3 finalColor = fireColor * texColor.rgb;
 
     // Transparência baseada na altura
-    float alpha = texColor.a * (1.0 - pow(1.0 - t, 2.0));
-
-    gl_FragColor = vec4(finalColor, alpha);
+    //float alpha = texColor.a * (1.0 - pow(1.0 - t, 2.0));
+    
+    gl_FragColor = vec4(finalColor, 1);
 }
