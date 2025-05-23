@@ -157,13 +157,12 @@ export class MyLake extends CGFobject {
      * @param {number} t - Current time in milliseconds
      */
     update(t) {
-        this.scene.setActiveShader(this.waterShader);
-
-        // Update time factor for water animation
-        this.waterShader.setUniformsValues({ timeFactor: t / 1000 % 1000 });
-
-        this.scene.setActiveShader(this.scene.defaultShader);
+    const time = (t / 1000) % 1000;
+    this.scene.setActiveShader(this.waterShader);
+    this.waterShader.setUniformsValues({ timeFactor: time });
+    this.scene.setActiveShader(this.scene.defaultShader);
     }
+
     
     /**
      * Display the lake

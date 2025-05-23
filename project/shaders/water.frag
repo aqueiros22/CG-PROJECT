@@ -9,20 +9,21 @@ uniform sampler2D uSamplerMap;
 uniform float timeFactor;
 
 void main() {
-    // Get base water color
-    vec4 color = texture2D(uSampler, vTextureCoord);
-    
-    // Get height map for reflection effect
+    // Get base water texture
+    vec4 baseColor = texture2D(uSampler, vTextureCoord);
+
+    // Get height map for depth shading
     vec4 heightMap = texture2D(uSamplerMap, vTextureCoord);
     
-    // Create more realistic water color with depth variation
-    vec3 shallowColor = vec3(0.04, 0.13, 0.18); // Dark turquoise for shallow areas
-    vec3 deepColor = vec3(0.01, 0.07, 0.13);    // Very dark blue for deeper areas
+    // Simulate water depth colors
+    vec3 shallowColor = vec3(0.04, 0.13, 0.18); // turquoise
+    vec3 deepColor = vec3(0.01, 0.07, 0.13);    // dark blue
     
-    // Mix between shallow and deep based on height map
+    // Mix depth color based on height
     vec3 waterColor = mix(deepColor, shallowColor, heightMap.b * 0.7 + 0.3);
     
-    color.rgb = mix(waterColor, color.rgb, 0.5); // or just: color.rgb = waterColor;
-
-    gl_FragColor = color;
-} 
+    // Combine base texture with water depth color
+    vec3 finalColor = mix(baseColor.rgb, waterColor, 0.5);
+    
+    gl_FragColor = vec4(finalColor, 1.0);
+}
