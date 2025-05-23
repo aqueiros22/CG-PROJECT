@@ -24,7 +24,7 @@ void main() {
     vec3 newPosition = aVertexPosition + offset;
 
     // Compute animated texture coordinates for scrolling effect
-    vec2 scroll = vec2(0.01 * sin(timeFactor * 0.3), 0.01 * cos(timeFactor * 0.3));
+    vec2 scroll = vec2(0.03 * sin(timeFactor * 0.3), 0.01 * cos(timeFactor * 0.3));
     vTextureCoord = aTextureCoord + scroll;
     
     // Final vertex position
