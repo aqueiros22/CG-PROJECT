@@ -101,9 +101,15 @@ export class MyFire extends CGFobject {
             // Clamp width para garantir limites
             width = Math.max(minWidth, Math.min(width, maxWidth));
 
+            // Mais randomização para obter movimentos variados
             const rotation = Math.random() * Math.PI * 2;
             const phase = Math.random() * Math.PI * 2;
             const speed = 2 + Math.random() * 3;
+            
+            // Adicionar parâmetros para movimento mais aleatório
+            const waveFreqX = 0.5 + Math.random() * 1.5; // Frequência de ondulação em X
+            const waveFreqZ = 0.5 + Math.random() * 1.5; // Frequência de ondulação em Z
+            const waveAmp = 0.6 + Math.random() * 0.8;   // Amplitude da ondulação
 
             // Create flame object
             const flame = {
@@ -117,6 +123,9 @@ export class MyFire extends CGFobject {
                 rotation: rotation,
                 phase: phase,
                 speed: speed,
+                waveFreqX: waveFreqX,
+                waveFreqZ: waveFreqZ,
+                waveAmp: waveAmp,
                 currentHeight: height,
                 currentWidth: width
             };
@@ -226,7 +235,10 @@ export class MyFire extends CGFobject {
         // Ativar o shader de fogo antes de desenhar as chamas
         this.scene.setActiveShader(this.fireshader);
         this.fireTexture.bind(0);
-        this.fireshader.setUniformsValues({ uTime: performance.now() / 1000.0 });
+        
+        // Atualizar o tempo do shader para animação
+        const currentTime = performance.now() / 1000.0;
+        this.fireshader.setUniformsValues({ uTime: currentTime });
 
         // Draw each flame as a pyramid
         for (const flame of this.flames) {
@@ -237,13 +249,15 @@ export class MyFire extends CGFobject {
             const scaleH = flame.height * (this.extinguishFactor ?? 1);
             const scaleW = flame.width * (this.extinguishFactor ?? 1);
             this.scene.scale(scaleW, scaleH, scaleW);
-            // Passa uniforms de animação para o shader
+            
+            // Passa uniforms de animação para o shader com parâmetros específicos para cada chama
             this.fireshader.setUniformsValues({
                 uFlameHeight: scaleH,
                 uFlameWidth: scaleW,
                 uFlamePhase: flame.phase,
                 uFlameSpeed: flame.speed
             });
+            
             this.flamePrimitive.display();
             this.scene.popMatrix();
         }
