@@ -14,16 +14,18 @@ import { MyQuad } from './MyQuad.js';  // Import MyQuad for the shadow
  * @param {string} inclinationAxis - Axis of inclination ('x' or 'z')
  * @param {CGFtexture} leafTexture - Texture for the leaves
  * @param {CGFtexture} trunkTexture - Texture for the trunk
+ * @param {Array} trunkColor - RGB color array for the trunk [r, g, b] (optional)
  */
 export class MyTree extends CGFobject {
     constructor(scene, trunkRadius = 0.2, treeHeight = 5, crownColor = [0.133, 0.545, 0.133], 
-                inclination = 0, inclinationAxis = 'x', leafTexture = null, trunkTexture = null) {
+                inclination = 0, inclinationAxis = 'x', leafTexture = null, trunkTexture = null, trunkColor = null) {
         super(scene);
         
         // Store parameters
         this.trunkRadius = trunkRadius;
         this.treeHeight = treeHeight;
         this.crownColor = crownColor;
+        this.trunkColor = trunkColor || [0.4, 0.25, 0.15]; // Default brown if not provided
         this.inclination = inclination * Math.PI / 180; // Convert to radians
         this.inclinationAxis = inclinationAxis.toLowerCase();
         this.leafTexture = leafTexture;
@@ -48,14 +50,23 @@ export class MyTree extends CGFobject {
      * Initialize materials for trunk and crown
      */
     initMaterials() {
-        // Trunk material - Brighter version
+        // Trunk material using provided color
         this.trunkMaterial = new CGFappearance(this.scene);
         
-        // Increase ambient component for overall brightness
-        this.trunkMaterial.setAmbient(0.6, 0.4, 0.2, 1.0);
+        // Use the provided trunk color with enhanced lighting
+        this.trunkMaterial.setAmbient(
+            this.trunkColor[0] * 0.6, 
+            this.trunkColor[1] * 0.6, 
+            this.trunkColor[2] * 0.6, 
+            1.0
+        );
         
-        // Increase diffuse component for better light response
-        this.trunkMaterial.setDiffuse(0.8, 0.5, 0.3, 1.0);
+        this.trunkMaterial.setDiffuse(
+            this.trunkColor[0] * 1.2, 
+            this.trunkColor[1] * 1.2, 
+            this.trunkColor[2] * 1.2, 
+            1.0
+        );
         
         // Add a slight specular highlight
         this.trunkMaterial.setSpecular(0.2, 0.1, 0.05, 1.0);
@@ -69,12 +80,30 @@ export class MyTree extends CGFobject {
             this.trunkMaterial.setTextureWrap('REPEAT', 'REPEAT');
         }
         
-        // Crown material (green, using the provided color)
+        // Crown material using the provided color with enhanced brightness for yellow/orange
         this.crownMaterial = new CGFappearance(this.scene);
-        this.crownMaterial.setAmbient(this.crownColor[0] * 0.4, this.crownColor[1] * 0.4, this.crownColor[2] * 0.4, 1.0);
-        this.crownMaterial.setDiffuse(this.crownColor[0], this.crownColor[1], this.crownColor[2], 1.0);
-        this.crownMaterial.setSpecular(0.05, 0.05, 0.05, 1.0);
-        this.crownMaterial.setShininess(3.0);
+        
+        // Increase ambient for brighter colors (especially important for yellow/orange)
+        const ambientMultiplier = 0.5;
+        this.crownMaterial.setAmbient(
+            this.crownColor[0] * ambientMultiplier, 
+            this.crownColor[1] * ambientMultiplier, 
+            this.crownColor[2] * ambientMultiplier, 
+            1.0
+        );
+        
+        // Enhance diffuse for better color visibility
+        const diffuseMultiplier = 1.1;
+        this.crownMaterial.setDiffuse(
+            Math.min(1.0, this.crownColor[0] * diffuseMultiplier), 
+            Math.min(1.0, this.crownColor[1] * diffuseMultiplier), 
+            Math.min(1.0, this.crownColor[2] * diffuseMultiplier), 
+            1.0
+        );
+        
+        // Subtle specular for natural look
+        this.crownMaterial.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.crownMaterial.setShininess(8.0);
         
         // If a leaf texture was provided, apply it to the crown material
         if (this.leafTexture) {

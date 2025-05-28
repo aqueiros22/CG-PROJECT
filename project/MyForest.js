@@ -52,10 +52,27 @@ export class MyForest extends CGFobject {
                 // Increased tree height range - make trees taller
                 const treeHeight = 6 + Math.random() * 10; // 5.5 to 10 (previously 3.5 to 7)
                 
-                // Random leaf color (shades of green, yellow, and a touch of brown)
-                const leafR = 0.1 + Math.random() * 0.3;   // Greenish-brown to green
-                const leafG = 0.4 + Math.random() * 0.4;   // Medium to bright green
-                const leafB = 0.1 + Math.random() * 0.2;   // Greenish-brown to green
+                // Generate varied leaf colors: green, yellow, and orange
+                let leafR, leafG, leafB;
+                const colorType = Math.random();
+                
+                if (colorType < 0.4) {
+                    // Green trees (40% chance)
+                    leafR = 0.1 + Math.random() * 0.3;   // Low red for green
+                    leafG = 0.4 + Math.random() * 0.5;   // High green
+                    leafB = 0.1 + Math.random() * 0.2;   // Low blue for green
+                } else if (colorType < 0.7) {
+                    // Yellow trees (30% chance)
+                    leafR = 0.6 + Math.random() * 0.4;   // High red for yellow
+                    leafG = 0.6 + Math.random() * 0.4;   // High green for yellow
+                    leafB = 0.0 + Math.random() * 0.2;   // Low blue for yellow
+                } else {
+                    // Orange trees (30% chance)
+                    leafR = 0.7 + Math.random() * 0.3;   // Very high red for orange
+                    leafG = 0.3 + Math.random() * 0.4;   // Medium green for orange
+                    leafB = 0.0 + Math.random() * 0.1;   // Very low blue for orange
+                }
+                
                 const leafColor = [leafR, leafG, leafB];
 
                 // Random trunk color (shades of brown with some gray)
@@ -71,7 +88,6 @@ export class MyForest extends CGFobject {
                 const inclinationAxis = Math.random() < 0.5 ? 'x' : 'z';
 
                 // Select a random leaf texture from the array
-                
                 const randomLeafTexture = this.leafTextures[Math.floor(Math.random() * this.leafTextures.length)];
 
                 // Create the tree
