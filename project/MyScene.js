@@ -25,7 +25,7 @@ export class MyScene extends CGFscene {
     this.lastTime = 0;
     this.helipadBlinkState = null; // null, 'UP', or 'DOWN'
     this.helipadBlinkTimer = 0;
-    this.helipadBlinkInterval = 250; // ms
+    this.helipadBlinkInterval = 2000; // ms - aumentado para 2 segundos para garantir transições completas
     this.helipadBlinkActive = false;
     this.helipadBlinkType = null; // 'UP' or 'DOWN'
     this.helipadBlinkElapsed = 0;
@@ -296,21 +296,35 @@ export class MyScene extends CGFscene {
 
   startHelipadBlink(type) {
     // type: 'UP' or 'DOWN'
+    if (type !== 'UP' && type !== 'DOWN') {
+      console.warn(`Invalid helipad blink type: ${type}`);
+      return;
+    }
+    
     this.helipadBlinkActive = true;
     this.helipadBlinkType = type;
     this.helipadBlinkElapsed = 0;
-    this.helipadBlinkState = type; // Start with the blink texture immediately
-    if (this.building && this.building.setHelipadTexture)
+    this.helipadBlinkState = type; // Iniciar com a textura específica
+    
+    if (this.building && this.building.setHelipadTexture) {
+      // Iniciar com a transição para a textura específica
+      console.log(`Starting blink with ${type}`);
       this.building.setHelipadTexture(type);
+    }
   }
 
   stopHelipadBlink() {
+    if (!this.helipadBlinkActive) return;
+    
     this.helipadBlinkActive = false;
     this.helipadBlinkType = null;
     this.helipadBlinkElapsed = 0;
     this.helipadBlinkState = null;
-    if (this.building && this.building.setHelipadTexture)
+    
+    if (this.building && this.building.setHelipadTexture) {
+      console.log('Stopping blink, returning to H');
       this.building.setHelipadTexture('H');
+    }
   }
 
   update(t) {
@@ -349,19 +363,29 @@ export class MyScene extends CGFscene {
       }
       this.lights[2].update();
     }
-    // Helipad blinking logic
+    
+    // Helipad blinking logic with smooth transitions
     if (this.helipadBlinkActive && this.building && this.building.setHelipadTexture) {
-      this.helipadBlinkElapsed += t - this.lastTime;
+      const deltaTime = t - this.lastTime;
+      this.helipadBlinkElapsed += deltaTime;
+      
       if (this.helipadBlinkElapsed >= this.helipadBlinkInterval) {
         this.helipadBlinkElapsed = 0;
+        
+        // Alterna entre a textura específica e a textura 'H'
         if (this.helipadBlinkState === this.helipadBlinkType) {
           this.helipadBlinkState = 'H';
+          console.log(`Blinking to H`);
         } else {
           this.helipadBlinkState = this.helipadBlinkType;
+          console.log(`Blinking to ${this.helipadBlinkType}`);
         }
+        
+        // Aplica a transição para a nova textura
         this.building.setHelipadTexture(this.helipadBlinkState);
       }
     }
+    
     // Ativar luzes do heliporto só durante levantar e aterrar
     let heli = this.helicopter;
     let active = false;
@@ -374,6 +398,7 @@ export class MyScene extends CGFscene {
     if (this.building && this.building.setHelipadLightsActive) {
       this.building.setHelipadLightsActive(active);
     }
+    
     // Store the current time for animations
     this.lastTime = t;
   }

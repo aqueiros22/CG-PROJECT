@@ -1,4 +1,4 @@
-import { CGFobject, CGFappearance, CGFtexture } from '../lib/CGF.js';
+import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../lib/CGF.js';
 import { MyQuad } from './MyQuad.js';
 import { MyWindow } from './MyWindow.js';
 
@@ -26,10 +26,34 @@ export class MyBuilding extends CGFobject {
         this.doorTexture = doorTexture;
         this.color = color;
         
-        // Create helipad texture
+        // Create helipad textures
         this.helipadTexture = new CGFtexture(scene, 'textures/heliportpad2.jpg');
         this.helipadTextureUP = new CGFtexture(scene, 'textures/heliportpad2UP.png');
         this.helipadTextureDOWN = new CGFtexture(scene, 'textures/heliportpad2DOWN.png');
+        
+        // Initialize helipad transition properties
+        this.currentTextureType = 'H'; // Pode ser 'H', 'UP', ou 'DOWN'
+        this.targetTextureType = 'H';  // Textura para a qual estamos transicionando
+        
+        // Mapear tipos de textura para as texturas reais
+        this.textureMap = {
+            'H': this.helipadTexture,
+            'UP': this.helipadTextureUP,
+            'DOWN': this.helipadTextureDOWN
+        };
+        
+        this.transitionProgress = 0.0;  // 0.0 = atual, 1.0 = alvo
+        this.isTransitioning = false;
+        this.transitionSpeed = 0.01;    // Velocidade ainda mais lenta para transições super suaves
+        this.lastUpdateTime = 0;
+
+        // Create helipad shader
+        this.helipadShader = new CGFshader(scene.gl, 'shaders/helipad.vert', 'shaders/helipad.frag');
+        this.helipadShader.setUniformsValues({
+            uTexture1: 0, // Textura atual
+            uTexture2: 1, // Textura alvo
+            uMixFactor: 0.0
+        });
         
         // Create sign texture
         this.signTexture = new CGFtexture(scene, 'textures/bombeiros.jpg');
@@ -84,16 +108,73 @@ export class MyBuilding extends CGFobject {
         this.helipadLightRadius = 0.15;
         this.helipadLightHeight = 0.12;
         this.helipadLightQuad = new MyQuad(scene);
+        
+        console.log("MyBuilding initialized with shader system");
     }
 
+    // Método para iniciar uma transição para um novo tipo de textura
     setHelipadTexture(type) {
-        // type: 'H', 'UP', or 'DOWN'
-        if (type === 'UP') {
-            this.helipadMaterial.setTexture(this.helipadTextureUP);
-        } else if (type === 'DOWN') {
-            this.helipadMaterial.setTexture(this.helipadTextureDOWN);
-        } else {
-            this.helipadMaterial.setTexture(this.helipadTexture);
+        // Verificar se o tipo é válido ('H', 'UP', ou 'DOWN')
+        if (type !== 'H' && type !== 'UP' && type !== 'DOWN') {
+            console.warn(`Invalid helipad texture type: ${type}`);
+            return;
+        }
+        
+        // Se a textura alvo é a mesma que a atual e não estamos em transição, não faz nada
+        if (type === this.currentTextureType && !this.isTransitioning) {
+            return;
+        }
+        
+        // Define a textura alvo para a transição
+        this.targetTextureType = type;
+        
+        // Inicia a transição
+        this.isTransitioning = true;
+        
+        // Se estivermos voltando para a textura 'H', reiniciamos o progresso
+        // Isso garante que sempre tenhamos uma transição completa
+        this.transitionProgress = 0.0;
+        
+        console.log(`Starting transition from ${this.currentTextureType} to ${this.targetTextureType}`);
+    }
+
+    update(t) {
+        // Calcular delta time para garantir transições suaves independentes de FPS
+        if (this.lastUpdateTime === 0) {
+            this.lastUpdateTime = t;
+            return;
+        }
+        
+        const deltaTime = t - this.lastUpdateTime;
+        this.lastUpdateTime = t;
+        
+        // Atualizar a transição de textura do helipad se estiver ativa
+        if (this.isTransitioning) {
+            // Avançar o progresso da transição com base no tempo
+            this.transitionProgress += this.transitionSpeed * (deltaTime / 16.67); // Normalizar para 60 FPS
+            
+            // Limitar o progresso entre 0 e 1
+            this.transitionProgress = Math.min(1.0, Math.max(0.0, this.transitionProgress));
+            
+            // Atualizar o fator de mistura no shader
+            this.helipadShader.setUniformsValues({
+                uMixFactor: this.transitionProgress
+            });
+            
+            // Verificar se a transição está completa
+            if (this.transitionProgress >= 1.0) {
+                // Transição completa, a textura alvo agora é a atual
+                this.currentTextureType = this.targetTextureType;
+                this.isTransitioning = false;
+                this.transitionProgress = 0.0;
+                
+                console.log(`Transition complete, current texture is now ${this.currentTextureType}`);
+                
+                // Resetar o shader para o estado normal
+                this.helipadShader.setUniformsValues({
+                    uMixFactor: 0.0
+                });
+            }
         }
     }
 
@@ -102,6 +183,11 @@ export class MyBuilding extends CGFobject {
     }
 
     display() {
+        // Update before display to ensure transitions are processed
+        if (this.scene && typeof this.scene.lastTime === 'number') {
+            this.update(this.scene.lastTime);
+        }
+
         // Display central module
         this.displayCentralModule();
         
@@ -160,13 +246,38 @@ export class MyBuilding extends CGFobject {
         this.quad.display();
         this.scene.popMatrix();
 
-        // Top face helipad
+        // Top face helipad - Using shader for texture transition
         this.scene.pushMatrix();
         this.scene.translate(0, (this.buildingHeight + 0.01), 0);
         this.scene.rotate(-Math.PI/2, 1, 0, 0);
         this.scene.scale(this.centralWidth / 2, this.depth / 2, 1);
-        this.helipadMaterial.apply();
+        
+        // Ativar o shader e vincular as texturas
+        this.scene.setActiveShader(this.helipadShader);
+        
+        // Determinar quais texturas usar com base no estado de transição
+        let texture1, texture2;
+        
+        if (this.isTransitioning) {
+            // Durante a transição, usamos a textura atual e a alvo
+            texture1 = this.textureMap[this.currentTextureType];
+            texture2 = this.textureMap[this.targetTextureType];
+        } else {
+            // Sem transição, usamos a mesma textura para ambos os samplers
+            texture1 = this.textureMap[this.currentTextureType];
+            texture2 = texture1;
+        }
+        
+        // Vincular as texturas às unidades de textura
+        texture1.bind(0);
+        texture2.bind(1);
+        
+        // Desenhar o helipad
         this.quad.display();
+        
+        // Restaurar o shader padrão
+        this.scene.setActiveShader(this.scene.defaultShader);
+        
         this.scene.popMatrix();
 
         // Luzes dos cantos do heliporto (apenas levantar/aterrar)
