@@ -147,9 +147,9 @@ export class MyScene extends CGFscene {
     this.rockTexture = new CGFtexture(this, 'textures/granite.jpg');
 
     // Create mountain range
-    this.right_mountain = new MyMountainRange(this, 15, 100, 300, this.rockTexture);
-    this.left_mountain = new MyMountainRange(this, 15, 100, 300, this.rockTexture);
-    this.back_mountain = new MyMountainRange(this, 15, 300, 100, this.rockTexture);
+    this.right_mountain = new MyMountainRange(this, 30, 100, 300, this.rockTexture);
+    this.left_mountain = new MyMountainRange(this, 30, 100, 300, this.rockTexture);
+    this.back_mountain = new MyMountainRange(this, 30, 300, 100, this.rockTexture);
   }
   initLights() {
     this.setGlobalAmbientLight(0.15, 0.15, 0.15, 1.0);
