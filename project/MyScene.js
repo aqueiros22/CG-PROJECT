@@ -490,41 +490,27 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.fire.display();
     this.popMatrix();
-    /*
-    // Show light positions
-    const lightPositions = [
-      [20, 20, -60],   // Light 0
-      [-20, 60, 170],   // Light 1
-      [55, 5, 20]   // Light 2
-      // Add more if you use more lights
-    ];
   
-    for (let i = 0; i < lightPositions.length; i++) {
-      let pos = lightPositions[i];
-
-      this.pushMatrix();
-      this.translate(pos[0], pos[1], pos[2]);
-      this.scale(0.5, 0.5, 0.5); // Small sphere
-      this.lightMarker.display();
-      this.popMatrix();
-    }
-    */
-    // Display the right mountain range
-    this.pushMatrix();
-    this.translate(50, 0, 30); // Position the mountain range behind the camera 
-    this.right_mountain.display();
-    this.popMatrix();
-    // Display the left mountain range
-    this.pushMatrix();
-    this.translate(-50, 0, 30); // Position the mountain range behind the camera
-    this.left_mountain.display();
-    this.popMatrix();
     // Display the back mountain range
     this.pushMatrix();
     this.translate(0, 0, -23); // Position the mountain range behind the camera
     this.back_mountain.display();
     this.popMatrix();
+
+    // Display the right mountain range
+    this.pushMatrix();
+    this.translate(170, 0, 350); // Position the mountain range behind the camera 
+    this.right_mountain.display();
+    this.popMatrix();
+
+    // Display the left mountain range
+    this.pushMatrix();
+    this.translate(-170, 0, 350); // Position the mountain range behind the camera
+    this.left_mountain.display();
+    this.popMatrix();
+
     
+
   }
 
 
