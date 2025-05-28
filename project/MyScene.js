@@ -390,7 +390,7 @@ export class MyScene extends CGFscene {
     let heli = this.helicopter;
     let active = false;
     if (heli) {
-      const nearHeliport = heli.distanceToHeliport && heli.distanceToHeliport() < 10;
+      const nearHeliport = heli.distanceToHeliport && heli.distanceToHeliport() < 30;
       if (nearHeliport && (heli.isStartingUp || heli.isAscending || heli.isLanding || heli.isStopping)) {
         active = true;
       }

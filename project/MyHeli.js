@@ -172,7 +172,7 @@ export class MyHeli extends CGFobject {
     update(deltaTime) {
         // --- HELIPORT BLINK/LIGHTS CONTROL ---
         // Só ativa se perto do heliporto
-        const nearHeliport = this.distanceToHeliport() < 10;
+        const nearHeliport = this.distanceToHeliport() < 30;
         if ((this.isStartingUp || this.isAscending) && nearHeliport) {
             if (this.scene && this.scene.helipadBlinkType !== 'UP') {
                 if (this.scene.startHelipadBlink) this.scene.startHelipadBlink('UP');
