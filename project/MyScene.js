@@ -59,7 +59,6 @@ export class MyScene extends CGFscene {
     // Create the Earth sphere
     this.earthSphere = new MySphere(this, 32, 16);
 
-    this.lightMarker = new MySphere(this, 10, 10); 
 
 
     
@@ -511,18 +510,6 @@ export class MyScene extends CGFscene {
 
     
 
-  }
-
-
-  regenerateForest() {
-    // Recreate the forest with the same parameters, passing the array of leaf textures
-    this.forest = new MyForest(
-      this,
-      4, 5,
-      30, 30,
-      this.leafTextures,
-      this.trunkTexture
-    );
   }
 
   /**
