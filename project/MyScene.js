@@ -1,4 +1,4 @@
-import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFlight } from "../lib/CGF.js";
+import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture} from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./MySphere.js";
 import { MyPanorama } from "./MyPanorama.js";
@@ -25,7 +25,7 @@ export class MyScene extends CGFscene {
     this.lastTime = 0;
     this.helipadBlinkState = null; // null, 'UP', or 'DOWN'
     this.helipadBlinkTimer = 0;
-    this.helipadBlinkInterval = 2000; // ms - aumentado para 2 segundos para garantir transições completas
+    this.helipadBlinkInterval = 2000; // 2 seconds
     this.helipadBlinkActive = false;
     this.helipadBlinkType = null; // 'UP' or 'DOWN'
     this.helipadBlinkElapsed = 0;
@@ -35,10 +35,7 @@ export class MyScene extends CGFscene {
 
     this.initCameras();
     this.initLights();
-
-    //Background color
-
-    
+  
     this.gl.clearDepth(100.0);
     this.gl.enable(this.gl.DEPTH_TEST);
     this.gl.enable(this.gl.CULL_FACE);
@@ -47,19 +44,15 @@ export class MyScene extends CGFscene {
     this.gl.enable(this.gl.BLEND); 
     this.gl.blendFuncSeparate(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA, this.gl.ONE, this.gl.ONE);
 
-    
     this.enableTextures(true);
-
     this.setUpdatePeriod(50);
 
     //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
-    
+
     // Create the Earth sphere
     this.earthSphere = new MySphere(this, 32, 16);
-
-
 
     
     // Create textures
@@ -81,7 +74,7 @@ export class MyScene extends CGFscene {
     this.panoramaTexture = new CGFtexture(this, "textures/panorama.jpg");
     
     // Create the ground plane
-    this.groundPlane = new MyPlane(this, 64, 0, 20, 0, 20); // Increase texture repetition (0,20,0,20)
+    this.groundPlane = new MyPlane(this, 64, 0, 20, 0, 20);
     this.groundTexture = new CGFtexture(this, 'textures/ground.jpg');
     this.groundAppearance = new CGFappearance(this);
     this.groundAppearance.setAmbient(0.3, 0.3, 0.3, 1.0);
@@ -109,8 +102,6 @@ export class MyScene extends CGFscene {
     this.leafTexture1 = new CGFtexture(this, 'textures/leaves1.jpg');
     this.leafTexture2 = new CGFtexture(this, 'textures/leaves2.jpg'); 
     this.leafTexture3 = new CGFtexture(this, 'textures/leaves3.jpg'); 
-
-
     this.leafTextures = [this.leafTexture1, this.leafTexture2, this.leafTexture3];
     this.trunkTexture = new CGFtexture(this, 'textures/tree-trunk.jpg');
     this.sampleTree = new MyTree(this, 0.2, 5, [0.133, 0.545, 0.133], 0, 'x', this.leafTextures, this.trunkTexture);
@@ -129,9 +120,8 @@ export class MyScene extends CGFscene {
 
     // Create the helicopter
     this.helicopter = new MyHeli(this, this.bucketTexture, this.ropeTexture, this.waterTexture);
-    // Position it on the heliport of the building (adjust these values to match your building's heliport position)
-    this.helicopter.position = [0, 16, 20]; // Increased Y value to place it on the heliport
-    this.helicopter.altitude = 0.5; // Slight altitude to avoid clipping with the heliport
+    this.helicopter.position = [0, 16, 20]; 
+    this.helicopter.altitude = 0.5;
 
     // Create the lake
     this.lake = new MyLake(this, 45, 40, [0, 0.1, 60]);
@@ -161,12 +151,12 @@ export class MyScene extends CGFscene {
     this.lights[0].update();
    
     //Fire light 
-    this.lights[2].setPosition(55, 5, 20, 1);
-    this.lights[2].setDiffuse(1.0, 0.6, 0.2, 1.0);
-    this.lights[2].setSpecular(1.0, 0.5, 0.2, 1.0);
-    this.lights[2].enable();
-    this.lights[2].setVisible(true);
-    this.lights[2].update();
+    this.lights[1].setPosition(55, 5, 20, 1);
+    this.lights[1].setDiffuse(1.0, 0.6, 0.2, 1.0);
+    this.lights[1].setSpecular(1.0, 0.5, 0.2, 1.0);
+    this.lights[1].enable();
+    this.lights[1].setVisible(true);
+    this.lights[1].update();
        
 
   }
@@ -344,23 +334,22 @@ export class MyScene extends CGFscene {
 
     // Update fire animation
     this.fire.update(t);
-    // Apaga a luz do fogo se o fogo não estiver ativo ou diminui a intensidade conforme o fogo apaga
+    
     if (this.lights[2]) {
       if (this.fire.isActive) {
-        this.lights[2].enable();
-        this.lights[2].setVisible(true);
-        // Ajusta intensidade conforme extinção
+        this.lights[1].enable();
+        this.lights[1].setVisible(true);
+   
         let intensity = (typeof this.fire.extinguishFactor === 'number') ? this.fire.extinguishFactor : 1.0;
-        // Clamp para evitar valores fora do intervalo
         intensity = Math.max(0, Math.min(1, intensity));
-        // Interpola cor e intensidade
-        this.lights[2].setDiffuse(1.0 * intensity, 0.6 * intensity, 0.2 * intensity, 1.0);
-        this.lights[2].setSpecular(1.0 * intensity, 0.5 * intensity, 0.2 * intensity, 1.0);
+
+        this.lights[1].setDiffuse(1.0 * intensity, 0.6 * intensity, 0.2 * intensity, 1.0);
+        this.lights[1].setSpecular(1.0 * intensity, 0.5 * intensity, 0.2 * intensity, 1.0);
       } else {
-        this.lights[2].disable();
-        this.lights[2].setVisible(false);
+        this.lights[1].disable();
+        this.lights[1].setVisible(false);
       }
-      this.lights[2].update();
+      this.lights[1].update();
     }
     
     // Helipad blinking logic with smooth transitions
@@ -380,12 +369,11 @@ export class MyScene extends CGFscene {
           console.log(`Blinking to ${this.helipadBlinkType}`);
         }
         
-        // Aplica a transição para a nova textura
         this.building.setHelipadTexture(this.helipadBlinkState);
       }
     }
     
-    // Ativar luzes do heliporto só durante levantar e aterrar
+    // Update helipad lights based on helicopter state
     let heli = this.helicopter;
     let active = false;
     if (heli) {
@@ -421,13 +409,6 @@ export class MyScene extends CGFscene {
 
     this.lights[0].update();
     this.lights[1].update();
-    this.lights[2].update();
-
-    // Draw axis
-    if (this.displayAxis) {
-      this.axis.display();
-    }
-
     
     // Enable textures
     this.enableTextures(true);
@@ -453,20 +434,20 @@ export class MyScene extends CGFscene {
   
     // Display the right forest
     this.pushMatrix();
-    this.translate(50, 0, 30); // Position the forest behind the camera
+    this.translate(50, 0, 30);
     this.right_forest.display();
     this.popMatrix();
     
     // Display the left forest
     this.pushMatrix();
-    this.translate(-50, 0, 30); // Position the forest behind the camera
+    this.translate(-50, 0, 30); 
     this.left_forest.display();
     this.popMatrix();
     
 
     // Display the back forest
     this.pushMatrix();
-    this.translate(0, 0, -23); // Position the forest behind the camera
+    this.translate(0, 0, -23);
     this.back_forest.display();
     this.popMatrix();
    
@@ -480,11 +461,11 @@ export class MyScene extends CGFscene {
     this.rocks.display();
     this.popMatrix();
    
-
     // Display the helicopter
     this.pushMatrix();
     this.helicopter.display();
     this.popMatrix();
+
     // Display fire
     this.pushMatrix();
     this.fire.display();
@@ -492,19 +473,19 @@ export class MyScene extends CGFscene {
   
     // Display the back mountain range
     this.pushMatrix();
-    this.translate(0, 0, -23); // Position the mountain range behind the camera
+    this.translate(0, 0, -23); 
     this.back_mountain.display();
     this.popMatrix();
 
     // Display the right mountain range
     this.pushMatrix();
-    this.translate(170, 0, 350); // Position the mountain range behind the camera 
+    this.translate(170, 0, 350);
     this.right_mountain.display();
     this.popMatrix();
 
     // Display the left mountain range
     this.pushMatrix();
-    this.translate(-170, 0, 350); // Position the mountain range behind the camera
+    this.translate(-170, 0, 350);
     this.left_mountain.display();
     this.popMatrix();
 
