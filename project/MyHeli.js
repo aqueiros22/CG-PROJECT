@@ -444,10 +444,11 @@ export class MyHeli extends CGFobject {
      * Initiate landing sequence or water collection based on position
      */
     land() {
-        if (this.isFlying) {
-            // Check if helicopter is over the lake
+ 
+        if (this.isFlying && !this.bucketFilled) {
+            // Check if helicopter is over the lake AND bucket is not filled
             if (this.distanceToLake() < 15) {
-                // If over lake, descend to fill bucket
+                // If over lake and bucket empty, descend to fill bucket
                 console.log("Descending to lake to fill bucket");
                 this.isWaterFilling = true;
                 this.isLanding = false;
@@ -462,19 +463,16 @@ export class MyHeli extends CGFobject {
                 this.isDescendingToWater = true;
             } else {
                 // Otherwise, initiate landing sequence to heliport
+                // This includes: not over lake, or over lake but bucket already filled
                 console.log("Initiating landing sequence to heliport");
                 this.isLanding = true;
                 this.isFlying = false;
                 this.isAscending = false;
                 this.isWaterFilling = false;
                 this.isDescendingToWater = false;
-                
-                // Reset bucket status when landing at heliport
-                if (this.bucketFilled) {
-                    console.log("Emptying water bucket at heliport");
-                    this.bucketFilled = false;
-                }
             }
+        } else {
+            console.log("Cannot land - helicopter is not flying or bucket is filled");
         }
     }
     
