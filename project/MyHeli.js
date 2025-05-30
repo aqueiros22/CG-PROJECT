@@ -5,6 +5,7 @@ W/S: Move forward/backward
 A/D: Rotate left/right
 U/O: Move up/down
 B/N: Drop/pickup bucket
+R: Reset helicopter to initial state
 */
 
 import { CGFobject, CGFappearance, CGFtexture } from '../lib/CGF.js';
@@ -539,6 +540,55 @@ export class MyHeli extends CGFobject {
     
     setSpeedFactor(factor) {
         this.speedFactor = factor;
+    }
+    
+    /**
+     * Reset helicopter to initial state at heliport
+     */
+    reset() {
+        console.log("Resetting helicopter to initial state");
+        
+        // Reset position and orientation
+        this.position = [0, 16, 20];
+        this.orientation = 0;
+        this.altitude = 0;
+        
+        // Reset animation properties
+        this.mainRotorAngle = 0;
+        this.tailRotorAngle = 0;
+        this.rotationSpeed = 0;
+        this.targetRotationSpeed = 5;
+        
+        // Reset tilt and roll angles
+        this.tiltAngle = 0;
+        this.rollAngle = 0;
+        
+        // Reset all movement flags to initial state
+        this.isFlying = false;
+        this.hasBucket = true;
+        this.isBucketDeployed = false;
+        this.isWaterFilling = false;
+        this.isLanding = false;
+        this.isAscending = false;
+        this.isMovingForward = false;
+        this.isMovingBackward = false;
+        this.isStartingUp = false;
+        this.isStopping = false;
+        this.isDescendingToWater = false;
+        this.isRotatingLeft = false;
+        this.isRotatingRight = false;
+        
+        // Reset bucket and water state
+        this.bucketFilled = false;
+        
+        // Reset target altitudes
+        this.cruisingAltitude = 15;
+        this.targetAltitude = 2;
+        this.previousAltitude = 0;
+        
+        
+        
+        console.log("Helicopter reset complete - ready for takeoff");
     }
     
     display() {

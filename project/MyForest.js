@@ -56,18 +56,18 @@ export class MyForest extends CGFobject {
                 let leafR, leafG, leafB;
                 const colorType = Math.random();
                 
-                if (colorType < 0.4) {
-                    // Green trees (40% chance)
+                if (colorType < 0.5) {
+                    // Green trees (50% chance)
                     leafR = 0.1 + Math.random() * 0.3;   // Low red for green
                     leafG = 0.4 + Math.random() * 0.5;   // High green
                     leafB = 0.1 + Math.random() * 0.2;   // Low blue for green
-                } else if (colorType < 0.7) {
+                } else if (colorType < 0.9) {
                     // Yellow trees (30% chance)
                     leafR = 0.6 + Math.random() * 0.4;   // High red for yellow
                     leafG = 0.6 + Math.random() * 0.4;   // High green for yellow
                     leafB = 0.0 + Math.random() * 0.2;   // Low blue for yellow
                 } else {
-                    // Orange trees (30% chance)
+                    // Orange trees (10% chance)
                     leafR = 0.7 + Math.random() * 0.3;   // Very high red for orange
                     leafG = 0.3 + Math.random() * 0.4;   // Medium green for orange
                     leafB = 0.0 + Math.random() * 0.1;   // Very low blue for orange

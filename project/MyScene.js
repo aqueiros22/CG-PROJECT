@@ -279,6 +279,13 @@ export class MyScene extends CGFscene {
       text += " N ";
     }
 
+    if (this.gui.isKeyPressed("KeyR")) {
+      // Reset helicopter to initial state
+      this.helicopter.reset();
+      keysPressed = true;
+      text += " R ";
+    }
+
     if (keysPressed)
       console.log(text);
   }
