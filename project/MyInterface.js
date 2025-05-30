@@ -28,7 +28,6 @@ export class MyInterface extends CGFinterface {
         
         // Add helicopter controls
         const heliFolder = this.gui.addFolder('Helicopter');
-        heliFolder.add(this.scene.helicopter, 'rotationSpeed', 1, 20).name('Rotor Speed');
         heliFolder.add(this.scene.helicopter, 'speedFactor', 0.1, 3).name('Speed Factor');
 
         // Add bucket status indicator (read-only)
