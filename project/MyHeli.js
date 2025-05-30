@@ -526,8 +526,21 @@ export class MyHeli extends CGFobject {
     
     dropBucket() {
         if (this.isFlying && this.hasBucket) {
+            // Check if bucket is filled with water
+            if (this.bucketFilled) {
+                console.log("Cannot drop bucket - bucket is filled with water");
+                return;
+            }
+            
             this.hasBucket = false;
             console.log("Bucket dropped");
+        } else {
+            if (!this.isFlying) {
+                console.log("Cannot drop bucket - helicopter is not flying");
+            }
+            if (!this.hasBucket) {
+                console.log("Cannot drop bucket - no bucket attached");
+            }
         }
     }
     
@@ -535,6 +548,13 @@ export class MyHeli extends CGFobject {
         if (this.isFlying && !this.hasBucket) {
             this.hasBucket = true;
             console.log("Bucket picked up");
+        } else {
+            if (!this.isFlying) {
+                console.log("Cannot pick up bucket - helicopter is not flying");
+            }
+            if (this.hasBucket) {
+                console.log("Cannot pick up bucket - bucket is already attached");
+            }
         }
     }
     
