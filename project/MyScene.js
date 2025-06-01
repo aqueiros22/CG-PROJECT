@@ -342,7 +342,7 @@ export class MyScene extends CGFscene {
     // Update fire animation
     this.fire.update(t);
     
-    if (this.lights[2]) {
+    if (this.lights[1]) {
       if (this.fire.isActive) {
         this.lights[1].enable();
         this.lights[1].setVisible(true);
