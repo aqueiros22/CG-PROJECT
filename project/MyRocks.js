@@ -62,7 +62,6 @@ export class MyRocks extends CGFobject {
             const ovalZ = Math.sin(angle) * (this.lakeLength / 2);
             
             // Add irregularity to match the lake's shape
-            // These formulas should match the lake's edge generation in MyLake.js
             const distFromCenter = Math.sqrt(ovalX * ovalX + ovalZ * ovalZ) / (this.lakeWidth / 2);
             
             // Create irregular edge with noise patterns similar to the lake
